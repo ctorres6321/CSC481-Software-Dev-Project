@@ -18,7 +18,7 @@
 3. Then you'll install the dependencies since they're ignored by the .gitignore: `npm install`
 4. Start the node server so you can make calls to the API: `node server.js`
 5. You can make calls using the `curl` command or by specifying what you want to search with the URL (usually http://localhost:3000). Example of a call that you can just view in your web browser "http://localhost:3000/api/search?q=harry". 
-6. Eventually we will want to store the users info in a seperate DB but we will come to that point later
+6. Eventually we will want to store the users info inside this DB but we will come to that point later
 
 > Note: we will have to run `npm install` again anytime `package.json` changes (e.g. after pulling someone else's changes that added a new library).
 
