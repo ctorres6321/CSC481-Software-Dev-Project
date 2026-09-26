@@ -1,5 +1,7 @@
+const path = require('path');
 const Database = require('better-sqlite3');
-const db = new Database('library.db');
+const db = new Database(path.join(__dirname, 'library.db'));
+
 
 // One-time setup: create the FTS5 index over the books table
 // Safe to call every server start
