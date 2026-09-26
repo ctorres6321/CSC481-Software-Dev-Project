@@ -10,13 +10,16 @@
     "type": "git",
     "url": "git+https://github.com/ctorres6321/CSC481-Software-Dev-Project.git"
   },
-  "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/ctorres6321/CSC481-Software-Dev-Project/issues"
-  },
-  "homepage": "https://github.com/ctorres6321/CSC481-Software-Dev-Project#readme",
-  "devDependencies": {
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+   "scripts": {
+  "script1": "npm run --prefix frontend/ dev",
+  "script2": "node backend/server.js",
+  "start": "concurrently \"npm run script1\" \"npm run script2\""
+},
+  "dependencies": {
     "concurrently": "^10.0.5"
   }
 }
