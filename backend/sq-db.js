@@ -33,4 +33,28 @@ function searchBooks(query) {
   return stmt.all(query.trim() + '*');
 }
 
-module.exports = { db, setupFTS, searchBooks };
+//store user accounts
+function setupAccounts()
+{
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS  accounts (
+    id TEXT PRIMARY KEY, 
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user'
+    );
+    `);
+}
+//saves a new account in the database
+function createAccount(id, username, email, passwordHash)
+{
+  const stmt = db.prepare(`
+    INSERT INTO accounts (id, username, email, password_hash, role)
+    VALUES (?, ?, ?, ?, 'user')
+    `);
+
+    return stmt.run(id, username, email, passwordHash);
+}
+
+module.exports = { db, setupFTS, searchBooks, setupAccounts, createAccount };
