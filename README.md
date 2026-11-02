@@ -1,5 +1,11 @@
 # CSC481-Software-Dev-Project
 
+## Running both front end and back end (Newest instructions)
+1. First do npm install in both front end and back end directories to get all the dependencies
+2. Then we can run npm start in the root directory of the project to start both vite and the backend server
+(We can come back to this and have npm install run on startup as a script in both directories prior as it's separate command but that can come later)
+
+
 ## Getting started (frontend)
 
 1. Install Node.js (LTS) — https://nodejs.org
