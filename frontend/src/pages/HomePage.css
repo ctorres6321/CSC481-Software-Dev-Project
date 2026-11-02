@@ -23,7 +23,9 @@ body
 
 .page
 {
-    max-width: 900px;
+    /*to adjust page width*/
+    max-width: 1200px;
+    width: 95%;
     margin: 0 auto;
     padding: 20px;
 }
@@ -50,7 +52,7 @@ body
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 30px;
+    gap: 20px;
     border: 2px solid #000000;
     padding: 20px;
 }
@@ -58,9 +60,16 @@ body
 /* left side : search bar */
 .search-area
 {
+    /*expand the search bar to fit area*/
     flex: 1;
-    mix-blend-mode: 0;
+    min-width:0;
+}
 
+/*search componet*/
+.search-component
+{
+    min-width:0;
+    width:100%;   
 }
 
 /*search bar*/
@@ -69,9 +78,12 @@ body
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 100px;
-    border: 2px solid #000000;
-    padding: 55px 35px;
+    min-height: 160px;
+    padding: 12px 20px;
+    background-color: #ffffff;
+    border : 1.5 solid #999999;
+    border-radius: 26px;
+    box-shadow:  0 4px 12px rgba(0, 0, 0,0.40);
 }
 
 .search-icon
@@ -85,11 +97,31 @@ body
 {
     flex: 1; 
     min-width: 0;
+    width: 100%;
     border: none;
     outline: none;
     font-size: 1.2rem;
+    font-family: Arial,Helvetica, sans-serif;
     background: transparent;
     color:#000000;
+    text-align:left;
+    padding:0;
+}
+
+.search-box input::placeholder
+{
+    color:#888888;
+    opacity:1;
+}
+/*Search glass icon*/
+.search-icon
+{
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 15px;
+    font-size: 1.5rem;
+    flex-shrink:0;
 }
 
 .search-box input::placeholder
@@ -114,7 +146,8 @@ body
     display: flex;
     flex-direction: column;
     gap: 15px;
-    min-width: 120px;
+    /*vertical stack will use up remainaing space*/
+    flex: 0 0 120px;
     padding-top: 5px;
 }
 
@@ -183,7 +216,17 @@ body
     font-size: 28px;
     font-weight: bold;
     color: #000000;
+    background-color: transparent;
+    /* to display cursor with hovering over add button*/
+    cursor: pointer;
+    padding: 0;
 }
+
+.add-book-icon:hover
+{
+    background-color: #cac7c7;
+}
+
 
 /* footer */
 .footer

@@ -1,4 +1,6 @@
 import './HomePage.css';
+import SearchBar from '../SearchBar';
+
 
 function HomePage()
 { 
@@ -13,10 +15,11 @@ function HomePage()
     <section className = "main-container">
         {/*Left side: Search box*/}
         <div className = "search-area">
-            <div className = "search-box">
+            <SearchBar />
+            {/*<div className = "search-box">
                 <input type = "text" placeholder = "Search..." />
                 <span className = "search-icon">🔍</span>
-            </div>
+            </div> */}
         </div> 
 
         {/* ride side: links to three pages */}
@@ -35,19 +38,23 @@ function HomePage()
         {/*Book row: shows four saved books */}
         <div className = "book-row">
             <div className = "book-icon">
-                <span className ="add-book-icon">+</span>
+                <button type = "buttom" className="add-book-icon" aira-label="add book 1">+
+            </button>
             </div>
 
             <div className = "book-icon">
-                <span className ="add-book-icon">+</span>
+                <button type = "buttom" className="add-book-icon" aira-label="add book 2">+
+            </button>
             </div>
 
             <div className = "book-icon">
-                <span className ="add-book-icon">+</span>
+               <button type = "buttom" className="add-book-icon" aira-label="add book 3">+
+            </button>
             </div>
-            
+
             <div className = "book-icon">
-                <span className ="add-book-icon">+</span>
+                <button type = "buttom" className="add-book-icon" aira-label="add book 4">+
+            </button>
             </div>
 
         </div>
