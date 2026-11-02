@@ -25,14 +25,21 @@ function SearchBar() {
   }, [query]);
 
   return (
-    <div>
+    <div className ="search-component">
+      {/* coustimzied Search bar */}
+      {/* wraps search input so CSS can style it  */}
+      <div className ="search-box">
       <input
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search books..."
       />
-      <ResultsList books={results} />
+
+      {/* search icon */}
+      <span className ="search-icon" aria-hidden= "true"></span>
+    </div>
+    <ResultsList books={results} />
     </div>
   );
 }

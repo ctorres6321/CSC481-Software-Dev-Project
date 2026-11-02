@@ -1,0 +1,240 @@
+.homepage
+{
+    /*romoves extra  space outside homepage container */
+   margin: 0; 
+   /*removes extra space outside of hompage container*/
+   padding:0 ;
+}
+
+.homepage,
+.homepage *
+{
+    /*applies box-sizing to every elemt in homepage */
+    box-sizing: border-box;
+}
+
+body
+{
+    font-family: Arial, Helvetica, sans-serif;
+    background-color:#f8f6f2;
+    color:#000000;
+    line-height: 1.5;
+}
+
+.page
+{
+    /*to adjust page width*/
+    max-width: 1200px;
+    width: 95%;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Page Title */
+.page-title
+{
+    text-align: center; 
+    padding-bottom: 15px;
+    border-bottom: 3px solid #000000;
+    margin-bottom: 25px;
+}
+
+.page-title h1
+{
+    font-size: 2rem;
+    letter-spacing: 1px;
+}
+
+/* Main Container */
+.main-container
+{
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    border: 2px solid #000000;
+    padding: 20px;
+}
+
+/* left side : search bar */
+.search-area
+{
+    /*expand the search bar to fit area*/
+    flex: 1;
+    min-width:0;
+}
+
+/*search componet*/
+.search-component
+{
+    min-width:0;
+    width:100%;   
+}
+
+/*search bar*/
+.search-box
+{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 160px;
+    padding: 12px 20px;
+    background-color: #ffffff;
+    border : 1.5 solid #999999;
+    border-radius: 26px;
+    box-shadow:  0 4px 12px rgba(0, 0, 0,0.40);
+}
+
+.search-icon
+{
+    margin-right: 15pxpx;
+    font-size: 1.5rem;
+}
+
+/*input*/
+.search-box input
+{
+    flex: 1; 
+    min-width: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 1.2rem;
+    font-family: Arial,Helvetica, sans-serif;
+    background: transparent;
+    color:#000000;
+    text-align:left;
+    padding:0;
+}
+
+.search-box input::placeholder
+{
+    color:#888888;
+    opacity:1;
+}
+/*Search glass icon*/
+.search-icon
+{
+    display:flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 15px;
+    font-size: 1.5rem;
+    flex-shrink:0;
+}
+
+.search-box input::placeholder
+{
+    color: #888888;
+}
+
+.content-placeholder
+{
+    border: 2px dashed #999999;
+    padding: 50px;
+    text-align: center;
+    color: #666666;
+    font-style: italic;
+
+}
+
+/* Right side: links */
+/* vertical stack for Account, Review, and About */
+.side-links
+{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /*vertical stack will use up remainaing space*/
+    flex: 0 0 120px;
+    padding-top: 5px;
+}
+
+.side-links a
+{
+    color: #000000;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 5px 0;
+    border-bottom: 1px solid #cccccc;
+    transition: color 0.2s ease;
+}
+.side-links a:hover
+{
+    color: #555555; 
+    text-decoration: underline;
+}
+
+/* Saved Books */
+.saved-books
+{
+    margin-top: 30px;
+}
+
+.saved-books h2
+{
+    text-align: left;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #000000;
+
+}
+
+.book-row
+{
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap ;
+}
+
+.book-icon 
+{
+    width: 130px;
+    height: 180px;
+    background-color: #f5f2f2;
+    border: 2px solid #000000;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0,0.40);
+}
+
+/*saved books circle icons*/
+.add-book-icon
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2px solid #000000;
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: bold;
+    color: #000000;
+    background-color: transparent;
+    /* to display cursor with hovering over add button*/
+    cursor: pointer;
+    padding: 0;
+}
+
+.add-book-icon:hover
+{
+    background-color: #cac7c7;
+}
+
+
+/* footer */
+.footer
+{
+    margin-top: 40px;
+    text-align: center;
+    border-top: 1px solid #cccccc;
+    padding-top: 15px;
+    color: #666666;
+    font-size: 0.9rem;
+}
