@@ -8,7 +8,8 @@ function HomePage()
     <div className="homepage page">
     {/*Title*/}
     <header className = "page-title">
-        <h1>Temporary  Name </h1>
+        <h1><img src="/Books.png" alt="" className="title-books" />
+        The Reading Nook</h1>
     </header>
 
     {/* Search and links section*/}
