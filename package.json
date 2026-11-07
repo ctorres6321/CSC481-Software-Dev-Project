@@ -13,6 +13,9 @@
   "scripts": {
   "script1": "npm run --prefix frontend/ dev",
   "script2": "node backend/server.js",
+  "script3": "npm install --prefix frontend/",
+  "script4": "npm install --prefix backend/",
+  "update": "concurrently \"npm run script3\" \"npm run script4\"",
   "start": "concurrently \"npm run script1\" \"npm run script2\""
 },
   "dependencies": {

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Lobster&display=swap');
 .homepage
 {
     /*romoves extra  space outside homepage container */
@@ -15,9 +16,10 @@
 
 body
 {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color:#f8f6f2;
-    color:#000000;
+    font-family: "Times New Roman", Times,Sans-serif;
+    font-weight: normal;
+    background-color: #f8f1e5;
+    color:#482D1C;
     line-height: 1.5;
 }
 
@@ -35,14 +37,22 @@ body
 {
     text-align: center; 
     padding-bottom: 15px;
-    border-bottom: 3px solid #000000;
+    border-bottom: 3px solid #CDBA97;
     margin-bottom: 25px;
 }
 
 .page-title h1
 {
-    font-size: 2rem;
-    letter-spacing: 1px;
+    font-size: 4rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color:#482D1C;
+    font-family: "Lobster", cursive;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
 }
 
 /* Main Container */
@@ -52,9 +62,13 @@ body
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 20px;
-    border: 2px solid #000000;
-    padding: 20px;
+    gap: 25px;
+    border: 1px solid #e4d6be;
+    border-radius: 20px;
+    background-color: #EFE2CA;
+    box-shadow: 0 8px 24px rgba(72, 45, 28, 0.06);
+    padding: 28px;
+    
 }
 
 /* left side : search bar */
@@ -78,18 +92,19 @@ body
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 160px;
+    min-height: 75px;
     padding: 12px 20px;
-    background-color: #ffffff;
-    border : 1.5 solid #999999;
-    border-radius: 26px;
-    box-shadow:  0 4px 12px rgba(0, 0, 0,0.40);
+    background-color: #FFFCF6;
+    border : 1.5px solid #CDBA97;
+    border-radius: 16px;
+    box-shadow:  0 4px 12px rgba(72, 45, 28,0.07);
 }
 
 .search-icon
 {
-    margin-right: 15pxpx;
+    margin-right: 15px;
     font-size: 1.5rem;
+    color:#805A2A
 }
 
 /*input*/
@@ -101,16 +116,16 @@ body
     border: none;
     outline: none;
     font-size: 1.2rem;
-    font-family: Arial,Helvetica, sans-serif;
+    font-family: "Times New Roman", Times, serif;
     background: transparent;
-    color:#000000;
+    color:#482D1C;
     text-align:left;
     padding:0;
 }
 
 .search-box input::placeholder
 {
-    color:#888888;
+    color:#805A2A;
     opacity:1;
 }
 /*Search glass icon*/
@@ -126,16 +141,24 @@ body
 
 .search-box input::placeholder
 {
-    color: #888888;
+    color: #805A2A;
+}
+/* highlights when typing*/
+.search-box:focus-within
+{
+    outline:2px solid #805A2A;
+    outline-offset: 3px;
 }
 
 .content-placeholder
 {
-    border: 2px dashed #999999;
+    border: 2px dashed #CDBA97;
+    border-radius: 16px;
     padding: 50px;
     text-align: center;
-    color: #666666;
+    color: #723116;
     font-style: italic;
+    background-color: #F8F1E5;
 
 }
 
@@ -153,18 +176,22 @@ body
 
 .side-links a
 {
-    color: #000000;
+    color: #482D1C;
     text-decoration: none;
     font-weight: bold;
     font-size: 1.1rem;
-    padding: 5px 0;
-    border-bottom: 1px solid #cccccc;
-    transition: color 0.2s ease;
+    padding: 9px 12px;
+    border-bottom: 1px solid #999269;
+    border-radius: 10px;
+    background-color: #d9d88e;
+    text-align: center;
+    transition: background-color 0.2s ease;
 }
 .side-links a:hover
 {
-    color: #555555; 
-    text-decoration: underline;
+    color: #A44C37; 
+    background-color: #c9caa0;
+    text-decoration: none;
 }
 
 /* Saved Books */
@@ -175,11 +202,14 @@ body
 
 .saved-books h2
 {
+    font-family: "Times New Roman", Times, serif;
+    font-weight: normal;
     text-align: left;
-    font-size: 1.5rem;
-    margin-bottom: 15px;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
     padding-bottom: 15px;
-    border-bottom: 2px solid #000000;
+    border-bottom: 1px solid #CDBA97;
+    color: #482D1C;
 
 }
 
@@ -194,15 +224,49 @@ body
 {
     width: 130px;
     height: 180px;
-    background-color: #f5f2f2;
-    border: 2px solid #000000;
-    border-radius: 16px;
+    background-color: #A44C37;
+    border: 2px solid #723116;
+    border-radius: 5px 14px 14px 5px;
     display: flex;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0,0.40);
+    box-shadow: 3px 5px 10px rgba(72, 45, 28,0.14);
+    position: relative;
+    background-image: linear-gradient(
+        to right,
+        rgba(72, 45, 28, 0.22) 0px,
+        rgba(72, 45, 28, 0.22) 9px,
+        rgba(233, 210, 168, 0.25) 9px,
+        rgba(233, 210, 168, 0.25) 11px,
+        transparent 11px
+    );
+}
+/* decoration cover border */
+.book-icon::before
+{
+    content: "";
+    position: absolute;
+    top: 13px;
+    bottom: 13px;
+    left: 20px;
+    right: 12px;
+    border: 1px solid rgba(233, 210, 168, 0.45);
+    border-radius: 3px 7px 7px 3px;
+    pointer-events: none;
+}
+/* olive book */
+.book-icon:nth-child(3n + 2)
+{
+    background-color: #999269;
+    border-color: #805A2A;
 }
 
+/* brown book */
+.book-icon:nth-child(3n)
+{
+    background-color: #805A2A;
+    border-color: #482D1C;
+}
 /*saved books circle icons*/
 .add-book-icon
 {
@@ -211,20 +275,28 @@ body
     align-items: center;
     width: 40px;
     height: 40px;
-    border: 2px solid #000000;
+    border: 2px solid #482D1C;
     border-radius: 50%;
     font-size: 28px;
-    font-weight: bold;
-    color: #000000;
-    background-color: transparent;
+    font-weight: normal;
+    color: #482D1C;
+    background-color: #f8efdf;
     /* to display cursor with hovering over add button*/
     cursor: pointer;
     padding: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .add-book-icon:hover
 {
-    background-color: #cac7c7;
+    background-color: #e9d2a8;
+}
+.add-book-icon:focus-visible,
+.side-links a:focus-visible
+{
+    outline: 2px solid #482d1c;
+    outline-offset: 4px;
 }
 
 
@@ -233,8 +305,45 @@ body
 {
     margin-top: 40px;
     text-align: center;
-    border-top: 1px solid #cccccc;
+    border-top: 1px solid #CDBA97;
     padding-top: 15px;
-    color: #666666;
+    color: #805A2A;
     font-size: 0.9rem;
+}
+/* books next to title */
+.title-books
+{
+    width: 140px;
+    height: auto;
+    flex-shrink: 0;
+}
+
+/* adjusts for smaller screens */
+@media (max-width: 600px)
+{
+    .page-title h1
+    {
+        font-size: 2.4rem;
+        gap: 10px;
+    }
+
+    .title-books
+    {
+        width: 85px;
+    }
+
+    .main-container
+    {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px;
+    }
+
+    .side-links
+    {
+        flex: initial;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 }
