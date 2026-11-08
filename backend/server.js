@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { setupFTS, searchBooks, setupAccounts, createAccount } = require('./sq-db');
+const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById} = require('./sq-db');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const app = express();
@@ -81,6 +81,21 @@ app.get('/api/search', (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Search failed' });
   }
+});
+//gets the information for the selected book
+app.get('/api/books/:bookId', (req, res) =>
+{
+  try{
+  const book = getBookById(req.params.bookId);
+  if(!book){
+    return res.status(404).json({ error: 'Book not found' });
+  }
+  res.json(book);
+}
+ catch (err) {
+  console.error(err);
+  return res.status(500).json({ error: 'Failed to load book' });
+}
 });
 
 app.listen(3000, () => console.log('Backend running on http://localhost:3000'));

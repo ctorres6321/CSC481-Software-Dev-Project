@@ -57,4 +57,11 @@ function createAccount(id, username, email, passwordHash)
     return stmt.run(id, username, email, passwordHash);
 }
 
-module.exports = { db, setupFTS, searchBooks, setupAccounts, createAccount };
+//get one book and its informarion from the database
+function getBookById(bookId) {
+  const stmt = db.prepare(
+    'SELECT * FROM books WHERE bookId = ? LIMIT 1');
+  return stmt.get(bookId);
+}
+
+module.exports = { db, setupFTS, searchBooks, setupAccounts, createAccount, getBookById };
