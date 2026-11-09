@@ -347,3 +347,45 @@ body
         justify-content: center;
     }
 }
+
+.auth-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  color: #4a2c1a;
+}
+
+/* Sign In link in the auth bar */
+.auth-bar a,
+.auth-bar a:visited {
+  color: #482D1C;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.auth-bar a:hover {
+  color: #A44C37;
+}
+
+.auth-bar a:focus-visible {
+  outline: 2px solid #482D1C;
+  outline-offset: 4px;
+}
+
+.sign-out-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-weight: bold;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sign-out-btn:hover {
+  opacity: 0.9;
+  color: inherit;
+  }

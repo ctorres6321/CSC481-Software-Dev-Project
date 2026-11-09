@@ -1,0 +1,170 @@
+@import url('https://fonts.googleapis.com/css2?family=Lobster&display=swap');
+
+.signin-page,
+.signin-page * {
+  box-sizing: border-box;
+}
+
+/* Override the browser's autofill coloring */
+.signin-form input:-webkit-autofill,
+.signin-form input:-webkit-autofill:hover,
+.signin-form input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #FFFCF6 inset;
+  -webkit-text-fill-color: #482D1C;
+  caret-color: #482D1C;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.signin-form input:autofill,
+.signin-form input:-moz-autofill {
+  background-color: #FFFCF6 !important;
+  color: #482D1C !important;
+}
+
+.signin-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+
+/* Title above the card */
+.signin-title {
+  font-family: "Lobster", cursive;
+  font-size: 3.2rem;
+  font-weight: 400;
+  color: #482D1C;
+  margin: 0 0 25px;
+  text-align: center;
+}
+
+/* Card */
+.signin-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 28px;
+  border: 1px solid #e4d6be;
+  border-radius: 20px;
+  background-color: #EFE2CA;
+  box-shadow: 0 8px 24px rgba(72, 45, 28, 0.06);
+}
+
+.signin-card h2 {
+  font-family: "Times New Roman", Times, serif;
+  font-weight: normal;
+  font-size: 1.8rem;
+  text-align: left;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #CDBA97;
+  color: #482D1C;
+}
+
+/* Form */
+.signin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signin-form input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: 1.1rem;
+  font-family: "Times New Roman", Times, serif;
+  color: #482D1C;
+  background-color: #FFFCF6;
+  border: 1.5px solid #CDBA97;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(72, 45, 28, 0.07);
+  outline: none;
+}
+
+.signin-form input::placeholder {
+  color: #805A2A;
+  opacity: 1;
+}
+
+.signin-form input:focus {
+  outline: 2px solid #805A2A;
+  outline-offset: 3px;
+}
+
+/* Error message */
+.signin-form .error {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  color: #723116;
+  background-color: #f3d9cf;
+  border: 1px solid #A44C37;
+  border-radius: 10px;
+}
+
+/* Primary button (matches the About button) */
+.signin-submit {
+  padding: 12px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #482D1C;
+  background-color: #d9d88e;
+  border: none;
+  border-bottom: 1px solid #999269;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.signin-submit:hover {
+  color: #A44C37;
+  background-color: #c9caa0;
+}
+
+/* Toggle between sign in / register */
+.signin-toggle {
+  display: block;
+  margin: 18px auto 0;
+  padding: 0;
+  font: inherit;
+  color: #805A2A;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.signin-toggle:hover {
+  color: #A44C37;
+}
+
+/* Back to home link */
+.signin-back {
+  margin-top: 20px;
+  color: #805A2A;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.signin-back:hover {
+  color: #A44C37;
+  text-decoration: underline;
+}
+
+.signin-submit:focus-visible,
+.signin-toggle:focus-visible,
+.signin-back:focus-visible {
+  outline: 2px solid #482D1C;
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .signin-title {
+    font-size: 2.4rem;
+  }
+
+  .signin-card {
+    padding: 24px 20px;
+  }
+}

@@ -64,4 +64,44 @@ function getBookById(bookId) {
   return stmt.get(bookId);
 }
 
-module.exports = { db, setupFTS, searchBooks, setupAccounts, createAccount, getBookById };
+function getAccountByUsername(username){
+  return db.prepare(
+    'SELECT * FROM accounts WHERE username = ?').get(username);
+}
+
+// Saved books: one row per (account, book) pair
+function setupSavedBooks() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS saved_books (
+      account_id TEXT NOT NULL,
+      book_id TEXT NOT NULL,
+      saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (account_id, book_id),
+      FOREIGN KEY (account_id) REFERENCES accounts(id)
+    );
+  `);
+}
+
+function saveBook(accountId, bookId) {
+  return db.prepare('INSERT OR IGNORE INTO saved_books (account_id, book_id) VALUES (?, ?)')
+    .run(accountId, String(bookId));
+}
+
+function unsaveBook(accountId, bookId) {
+  return db.prepare('DELETE FROM saved_books WHERE account_id = ? AND book_id = ?')
+    .run(accountId, String(bookId));
+}
+
+function getSavedBooks(accountId) {
+  return db.prepare(`
+    SELECT books.* FROM saved_books
+    JOIN books ON books.bookId = saved_books.book_id
+    WHERE saved_books.account_id = ?
+    ORDER BY saved_books.saved_at DESC
+  `).all(accountId);
+}
+
+module.exports = {
+  db, setupFTS, searchBooks, setupAccounts, createAccount, getBookById,
+  getAccountByUsername, setupSavedBooks, saveBook, unsaveBook, getSavedBooks
+};
