@@ -2,8 +2,8 @@
 
 ## Running both front end and back end (Newest instructions)
 1. First do npm install in both front end and back end directories to get all the dependencies
-2. Then we can run npm start in the root directory of the project to start both vite and the backend server
-(We can come back to this and have npm install run on startup as a script in both directories prior as it's separate command but that can come later)
+2. Run npm update to update both the back and the front end prior to running npm start
+3. Then we can run npm start in the root directory of the project to start both vite and the backend server
 
 
 ## Getting started (frontend)
