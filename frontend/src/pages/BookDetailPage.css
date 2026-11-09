@@ -165,36 +165,110 @@
     text-decoration: none;
 }
 
-/* add to saved books */
-.book-detail-page .save-book-button
+/* shared style for all three action buttons */
+.book-detail-page .save-book-button,
+.book-detail-page .review-book-button,
+.book-detail-page .forum-link,
+.book-detail-page .forum-link:visited
 {
-    display: inline-block;
-    margin-top: 30px;
-    padding: 14px 26px;
-    background-color: #A44C37;
-    color: #FFFCF6;
-    border: 2px solid #8C3E2B;
-    border-radius: 12px;
-    font-family: "Times New Roman", Times, serif;
-    font-size: 1.2rem;
-    font-weight: bold;
-    box-shadow: 0 4px 10px rgba(72, 45, 28, 0.15);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+flex: 1 1 200px;          /* equal width, wraps on narrow screens */
+max-width: 260px;
+min-height: 56px;         /* equal height */
+padding: 14px 26px;
+background-color: #A44C37;
+color: #FFFCF6;
+border: 2px solid #8C3E2B;
+border-radius: 12px;
+font-family: "Times New Roman", Times, serif;
+font-size: 1.2rem;
+font-weight: bold;
+text-align: center;
+text-decoration: none;
+cursor: pointer;
+box-shadow: 0 4px 10px rgba(72, 45, 28, 0.15);
+transition: background-color 0.2s ease;
 }
 
-.book-detail-page .save-book-button:disabled
+.book-detail-page .save-book-button:hover:not(:disabled),
+.book-detail-page .review-book-button:hover:not(:disabled),
+.book-detail-page .forum-link:hover
 {
-    cursor: not-allowed;
+background-color: #8C3E2B;
+color: #FFFCF6;
 }
 
-.book-detail-page .save-book-note
+/* disabled state */
+.book-detail-page .save-book-button:disabled,
+.book-detail-page .review-book-button:disabled
 {
-    margin: 8px 0 0;
-    font-size: 0.9rem;
-    color: #604A3B;
+cursor: not-allowed;
+opacity: 0.6;
+}
+
+/* keyboard focus */
+.book-detail-page .save-book-button:focus-visible,
+.book-detail-page .review-book-button:focus-visible,
+.book-detail-page .forum-link:focus-visible
+{
+outline: 2px solid #482D1C;
+outline-offset: 4px;
+}
+
+.book-detail-page .book-actions
+{
+   display: flex;
+   flex-wrap: wrap;
+   gap: 16px;
+   margin-top: 30px;
+}
+
+/* limits the description to 4 lines until expanded */
+.book-detail-page .book-description p.clamped
+{
+display: -webkit-box;
+-webkit-line-clamp: 4;
+line-clamp: 4;
+-webkit-box-orient: vertical;
+overflow: hidden;
+}
+
+.book-detail-page .read-more-button
+{
+margin-top: 10px;
+padding: 0;
+background: none;
+border: none;
+font-family: "Times New Roman", Times, serif;
+font-size: 1.1rem;
+font-weight: bold;
+color: #A44C37;
+text-decoration: underline;
+cursor: pointer;
+}
+
+.book-detail-page .read-more-button:hover
+{
+color: #723116;
+}
+
+.book-detail-page .read-more-button:focus-visible
+{
+outline: 2px solid #482D1C;
+outline-offset: 4px;
 }
 
 /* smaller screens */
 @media (max-width: 700px) {
+
+    .book-detail-page .book-actions
+    {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
     .book-detail-page .book-detail-header h1 {
         font-size: 2.2rem;
         gap: 10px;

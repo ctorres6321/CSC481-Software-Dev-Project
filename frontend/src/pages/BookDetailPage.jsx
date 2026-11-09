@@ -10,6 +10,9 @@ function BookDetailPage() {
   const [coverError, setCoverError] = useState(false); 
   //gets the sected book from backend
 
+  // this is to limit the descritpition to only a couple lines and expand on click
+  const [expanded, setExpanded] = useState(false); 
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -91,19 +94,31 @@ function BookDetailPage() {
             <section className="book-description">
               <h3>About this book</h3>
 
-              <p>{book.description || 'No description available.'}
-        
+              <p className={expanded ? '' : 'clamped'}>
+                {book.description || 'No description available.'}
               </p>
+
+              {(book.description || '').length > 280 && (
+                  <button
+                    type="button"
+                    className="read-more-button"
+                    onClick={() => setExpanded(!expanded)}
+                  >
+                    {expanded ? 'Show less' : 'Read more'}
+                  </button>
+                )}
+
             </section>
             {/*save book button*/}
-            <button
-            type="button"
-            className="save-book-button"
-            disabled
-            >
-              + Add to saved books
-            </button>
-            <p className="save-book-note"> Saving books is coming soon.  </p>
+
+            <div className="book-actions">
+              <button type="button" className="save-book-button">+ Add to saved books</button>
+              <button type="button" className="review-book-button" onClick={() => setShowReviewForm(true)}>
+                + Add a review
+              </button>
+              <Link to={`/books/${bookId}/forum`} className="forum-link">+ Discuss this book</Link>
+            </div>
+
           </div>
         </main>
       )}
