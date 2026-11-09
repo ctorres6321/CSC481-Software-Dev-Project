@@ -1,0 +1,64 @@
+/* search results */
+.search-results
+{
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    text-align: left;
+
+}
+
+/*removes extra spacing when there is no result */
+.search-results:empty
+{
+    margin: 0;
+}
+
+/* clickable book cards */
+.search-results .search-result-link
+{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px 20px;
+    background-color: #FFFCF6;
+    border: 1px solid #CDBA97;
+    border-radius: 12px;
+    color: #482D1C;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 8px rgba(72, 45, 28, 0.08);
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+/* book title */
+.search-results .search-result-link strong
+{
+    font-size: 1.15rem;
+}
+
+/* author */
+.search-results .search-result-link span
+{
+    font-size: 0.95rem;
+    color: #723116;
+}
+
+/* hovering over a result */
+.search-results .search-result-link:hover
+{
+    background-color: #F3E6CF;
+    border-color: #A44C37;
+}
+
+/* keyboard navigation */
+.search-results .search-result-link:focus-visible
+{
+    outline: 2px solid #A44C37;
+    outline-offset: 3px;
+}
+
+The alphabetizing happens in your JSX—this CSS handles the cards’ appearance.
