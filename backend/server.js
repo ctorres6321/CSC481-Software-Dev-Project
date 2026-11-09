@@ -1,15 +1,24 @@
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const cors = require('cors');
-const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById} = require('./sq-db');
+
+const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById, 
+  getAccountByUsername, setupSavedBooks, saveBook, unsaveBook, getSavedBooks} = require('./sq-db');
+
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me'; // In production
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const app = express();
 app.use(cors());
 app.use(express.json());  
-setupFTS();
 
-//acounts table
+setupFTS();
+//creates our accounts table
 setupAccounts();
+//creates our saved_books table
+setupSavedBooks();
+
 //registers a new account 
 app.post('/api/register', async (req, res) => 
   {
@@ -67,6 +76,67 @@ app.post('/api/register', async (req, res) =>
     
   });
 
+app.post('/api/login', async (req, res) => {
+  const { username, password } = req.body;
+
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+    return res.status(400).json({ error: 'Username and password are required' });
+  }
+
+  try {
+    const account = getAccountByUsername(username.trim());
+
+    // Same error for "no such user" and "wrong password" so attackers can't tell which
+    if (!account || !(await bcrypt.compare(password, account.password_hash))) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    const token = jwt.sign(
+      { id: account.id, username: account.username },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({ token, username: account.username });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+// Saved books (all require sign-in)
+app.get('/api/saved-books', requireAuth, (req, res) => {
+  res.json(getSavedBooks(req.user.id));
+});
+
+app.post('/api/saved-books/:bookId', requireAuth, (req, res) => {
+  if (!getBookById(req.params.bookId)) return res.status(404).json({ error: 'Book not found' });
+  saveBook(req.user.id, req.params.bookId);
+  res.status(201).json({ saved: true });
+});
+
+app.delete('/api/saved-books/:bookId', requireAuth, (req, res) => {
+  unsaveBook(req.user.id, req.params.bookId);
+  res.json({ saved: false });
+});
+
+// Use this on any route that requires being signed in
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return res.status(401).json({ error: 'Not signed in' });
+
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired token' });
+  }
+}
+
+
+
+
 // Our search endpoint, which takes in a query parameter 'q' and returns the search results
 // We use express to handle the request and response, and call our searchBooks function to perform the search
 // req is our request and res is our response, which we will send back to the client
@@ -82,6 +152,7 @@ app.get('/api/search', (req, res) => {
     res.status(500).json({ error: 'Search failed' });
   }
 });
+
 //gets the information for the selected book
 app.get('/api/books/:bookId', (req, res) =>
 {
