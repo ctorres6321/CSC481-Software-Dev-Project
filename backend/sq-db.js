@@ -46,6 +46,72 @@ function setupAccounts()
     );
     `);
 }
+
+//Review table
+
+// Create reviews table
+function setupReviews()
+{
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS reviews (
+            id TEXT PRIMARY KEY,
+            account_id TEXT NOT NULL,
+            bookId TEXT NOT NULL,
+            rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+            text TEXT NOT NULL,
+            edited_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (account_id) REFERENCES accounts(id)
+        );
+    `);
+}
+
+//saves a new review in the database
+//save a new review in the database
+function addReview(id, accountId, bookId, rating, text)
+{
+    const stmt = db.prepare(`
+        INSERT INTO reviews (id, account_id, bookId, rating, text)
+        VALUES (?, ?, ?, ?, ?)
+    `);
+
+    return stmt.run(id, accountId, bookId, rating, text);
+}
+
+//gets all reviews for a specific book
+function getReviews(bookId)
+{
+    const stmt = db.prepare(`
+        SELECT reviews.id, reviews.bookId, reviews.rating,
+               reviews.text, reviews.edited_at, accounts.username
+        FROM reviews
+        JOIN accounts ON reviews.account_id = accounts.id
+        WHERE reviews.bookId = ?
+        ORDER BY reviews.edited_at DESC
+    `);
+
+    return stmt.all(bookId);
+}
+
+//updates a review only if its from that user
+function updateReviews(reviewId, accountId, rating, text)
+{
+  const stmt = db.prepare(`
+    UPDATE reviews
+    SET rating = ?, text = ?, edited_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND account_id = ?
+    `);
+    return stmt.run(rating, text, reviewId, accountId);
+}
+
+//deletes a review only if it belongs to the user
+function deleteReview(reviewId, accountId)
+{
+  const stmt = db.prepare(`
+    DELETE FROM reviews
+    WHERE id = ? AND account_id = ?
+    `);
+    return stmt.run(reviewId, accountId);
+}
 //saves a new account in the database
 function createAccount(id, username, email, passwordHash)
 {
@@ -102,6 +168,6 @@ function getSavedBooks(accountId) {
 }
 
 module.exports = {
-  db, setupFTS, searchBooks, setupAccounts, createAccount, getBookById,
+  db, setupFTS, searchBooks, setupAccounts, setupReviews, addReview, getReviews, updateReviews, deleteReview, createAccount, getBookById,
   getAccountByUsername, setupSavedBooks, saveBook, unsaveBook, getSavedBooks
 };

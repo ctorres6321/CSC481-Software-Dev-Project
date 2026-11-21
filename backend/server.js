@@ -2,7 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 
-const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById, 
+const { setupFTS, searchBooks, setupAccounts, setupReviews, addReview, getReviews, updateReviews, deleteReview, createAccount, getBookById, 
   getAccountByUsername, setupSavedBooks, saveBook, unsaveBook, getSavedBooks} = require('./sq-db');
 
 
@@ -16,6 +16,10 @@ app.use(express.json());
 setupFTS();
 //creates our accounts table
 setupAccounts();
+
+//creates review table
+setupReviews();
+
 //creates our saved_books table
 setupSavedBooks();
 
@@ -134,7 +138,118 @@ function requireAuth(req, res, next) {
   }
 }
 
+//allows signed in users to write a review
+app.post('/api/reviews', requireAuth, (req, res) =>
+  {
+    const {bookId, rating, text } = req.body;
 
+    //this will check if review information is missing or is invalid
+    if (!bookId || !Number.isInteger(rating) || rating < 1 || rating > 5 ||
+      typeof text !=='string' || !text.trim())
+      {
+        return res.status(400).json({error: 'Invalid review information' });
+      }
+
+      //checks if book exists
+      if (!getBookById(bookId))
+        {
+          return res.status(404).json({error: 'Book not found'});
+        }
+
+      try
+      {
+        const id = crypto.randomUUID();
+
+        addReview(id, req.user.id, bookId, rating, text.trim());
+
+        return res.status(201).json({
+          message: 'Review added successfully',
+          id: id
+        });
+      }
+      catch (err)
+      {
+        console.error(err);
+        return res.status(500).json({error: 'Failed to add review'});
+      }
+  });
+
+  //get all reviews for a specific book
+app.get('/api/books/:bookId/reviews', (req, res) =>
+{
+    try
+    {
+        const reviews = getReviews(req.params.bookId);
+
+        return res.json(reviews);
+    }
+    catch (err)
+    {
+        console.error(err);
+        return res.status(500).json({error: 'Failed to load reviews'});
+    }
+});
+
+//will allow users to edit their own response/review
+app.put('/api/reviews/:reviewId', requireAuth, (req, res) =>
+  {
+    const {rating, text} = req.body;
+
+    //checks if the review information is valid
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5
+  || typeof text !== 'string' || !text.trim())
+  {
+    return res.status(400).json({error: 'Invalid review information'});
+  }
+
+  try
+  {
+    //update the review only if it belongs to the signed in user
+    const result = updateReviews(
+      req.params.reviewId,
+      req.user.id,
+      rating,
+      text.trim()
+    );
+
+    //no matching review belonging to this user was found
+    if(result.changes == 0)
+      {
+        return res.status(404).json({error: 'Review not found or not yours'});
+      }
+      return res.json({message: 'Review updated successfully'});
+  }
+  catch (err)
+  {
+    console.error(err);
+    return res.status(500).json({error: 'Failed to update review'});
+  }
+  });
+
+  //deletes a review only if it belongs to the signed in user
+ app.delete('/api/reviews/:reviewId', requireAuth, (req, res) =>
+    {
+      const reviewId = req.params.reviewId;
+      const accountId = req.user.id;
+
+      try
+      {
+        const result = deleteReview(reviewId, accountId);
+
+        if (result.changes == 0)
+          {
+            return res.status(404).json({
+              error: 'Review not found or you do not have permission to delete it'
+            });
+          }
+          res.json({message: 'Review deleted successfully'});
+      }
+      catch(err)
+      {
+        console.error(err);
+        res.status(500).json({error: 'Failed to delete review'});
+      }
+    });
 
 
 // Our search endpoint, which takes in a query parameter 'q' and returns the search results
