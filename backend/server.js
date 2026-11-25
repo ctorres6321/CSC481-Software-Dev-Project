@@ -2,7 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 
-const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById, 
+const { setupFTS, searchBooks, setupAccounts, createAccount, getBookById,
   getAccountByUsername, setupSavedBooks, saveBook, unsaveBook, getSavedBooks} = require('./sq-db');
 
 
@@ -11,7 +11,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const app = express();
 app.use(cors());
-app.use(express.json());  
+app.use(express.json());
 
 setupFTS();
 //creates our accounts table
@@ -19,8 +19,8 @@ setupAccounts();
 //creates our saved_books table
 setupSavedBooks();
 
-//registers a new account 
-app.post('/api/register', async (req, res) => 
+//registers a new account
+app.post('/api/register', async (req, res) =>
   {
     const {username, email, password } = req.body;
 
@@ -48,7 +48,7 @@ app.post('/api/register', async (req, res) =>
       {
       //hash the password before saving it
       const passwordHash = await bcrypt.hash(password, 12);
-      
+
 
       //generate a unique ID for account
       const id = crypto.randomUUID();
@@ -73,7 +73,7 @@ app.post('/api/register', async (req, res) =>
           console.error(err);
           return res.status(500).json({error: 'Account creation failed'});
       }
-    
+
   });
 
 app.post('/api/login', async (req, res) => {
@@ -109,10 +109,57 @@ app.get('/api/saved-books', requireAuth, (req, res) => {
   res.json(getSavedBooks(req.user.id));
 });
 
-app.post('/api/saved-books/:bookId', requireAuth, (req, res) => {
+/*app.post('/api/saved-books/:bookId', requireAuth, (req, res) => {
   if (!getBookById(req.params.bookId)) return res.status(404).json({ error: 'Book not found' });
   saveBook(req.user.id, req.params.bookId);
   res.status(201).json({ saved: true });
+});
+*/
+
+//enforcing 4 boook limit in db
+app.post('/api/saved-books/:bookId', requireAuth, (req, res) =>
+{
+  try
+  {
+  const book_id= req.params.bookId;
+  const account_id= req.user.id;
+  //check if book exists
+   if (!getBookById(book_id))
+   {
+      return res.status(404).json({ error: 'Book not found' });
+   }
+
+
+
+  const current_books = getSavedBooks(account_id);
+   //checking if book is already saved in list
+  const already_saved = current_books.some(book => String(book.bookId) === String(book_id));
+   if(already_saved)
+    {
+      return res.status(200).json({saved: true, message:"Book is already in Saved Books List."});
+    }
+
+    //check if saved list is full
+    if (current_books.length >= 4)
+    {
+      return res.status(409).json({error: "Saved Books List is full"});
+    }
+
+  //Save book after being validated
+  const result = saveBook(account_id, book_id);
+  if(result.changes  === 0)
+  {
+    return res.status(409).json({saved: false, error: "book cannot be added to list."});
+
+  }
+  return res.status(201).json({saved: true, already_saved});
+} catch (err)
+{
+  console.error(err);
+  return res.status(500).json({error: "Failed to save book"});
+}
+
+
 });
 
 app.delete('/api/saved-books/:bookId', requireAuth, (req, res) => {

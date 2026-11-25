@@ -7,11 +7,14 @@ function BookDetailPage() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [coverError, setCoverError] = useState(false); 
-  //gets the sected book from backend
+  const [coverError, setCoverError] = useState(false);
+  const[isSaved,setIsSaved] = useState(false);
+  const[isFull,setIsFull] = useState(false);
+  const[savedBooksLoading, setSavedBooksLoading]= useState(true);
 
+  //gets the selected book from backend
   // this is to limit the descritpition to only a couple lines and expand on click
-  const [expanded, setExpanded] = useState(false); 
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +36,7 @@ function BookDetailPage() {
       }
       return res.json();
     })
-    .then(data => 
+    .then(data =>
       {
         setBook(data);
         setLoading(false);
@@ -46,7 +49,93 @@ function BookDetailPage() {
     });
 
     return () => controller.abort();
+      c
+
+    }, [bookId]);
+
+  //checking if the current book being displayed in book detail page  is already saved
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const controller = new AbortController();
+    setIsSaved(false);
+    setIsFull(false);
+    setSavedBooksLoading(true);
+    if(!token)
+    {
+      setSavedBooksLoading(false);
+      return;
+    }
+
+    fetch('http://localhost:3000/api/saved-books',{
+      headers:{Authorization: `Bearer ${token}`},signal:controller.signal})
+      .then(res=> {
+        if (!res.ok)
+        {
+          throw new Error("Failed to load saved books");
+        }
+        return res.json();})
+
+    .then(books=>{
+      setIsSaved(books.some(book => book.bookId === bookId));
+      setIsFull(books.length >=4); })
+
+    .catch(err=>{
+      if(err.name !== 'AbortError')
+      {
+        console.error("Error checking saved books:", err);
+      }
+    })
+
+    .finally(()=> {
+      if(!controller.signal.aborted)
+      {
+       setSavedBooksLoading(false);
+      }
+    });
+
+
+return () => controller.abort();
+
   }, [bookId]);
+
+//make add book in bookdetail page, save selected book to users account
+  const addBookToSavedList = async()=>
+  {
+    const token = localStorage.getItem('token');
+    if(!token)
+    {
+      alert("Sign in to save books");
+      return;
+    }
+
+    try
+    {
+    const response = await fetch (`http://localhost:3000/api/saved-books/${encodeURIComponent(bookId)}`,
+    {method: 'POST', headers:{Authorization: `Bearer ${token}`} });
+
+    const data = await response.json();
+    if (!response.ok)
+    {
+      alert(data.error || 'Unable to save book from book detail page');
+      return;
+    }
+    setIsSaved(true);
+
+    } catch(err){
+          console.error("Error saving book:", err);
+          alert('Failed to save book.');
+       }
+
+
+
+  }
+
+//temp lines
+console.log('Book already saved:', isSaved);
+console.log('Saved list full:', isFull);
+console.log('Checking saved books:', savedBooksLoading);
+
+
 
   return (
     <div className="book-detail-page">
@@ -110,9 +199,15 @@ function BookDetailPage() {
 
             </section>
             {/*save book button*/}
+            {/*connected to saved books functionality */}
 
             <div className="book-actions">
-              <button type="button" className="save-book-button">+ Add to saved books</button>
+              <button type="button" className="save-book-button"
+                onClick={addBookToSavedList} disabled={savedBooksLoading|| isSaved|| isFull}>
+                {savedBooksLoading ? "Checking list..." : isSaved ? "Saved in list"
+                 : isFull ? "List is full" : "+ Add to saved books"}
+                </button>
+
               <button type="button" className="review-book-button" onClick={() => setShowReviewForm(true)}>
                 + Add a review
               </button>

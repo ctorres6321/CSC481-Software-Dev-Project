@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage';
 import BookDetailPage from './pages/BookDetailPage';
 import SignInPage from './pages/SignInPage';
 import {BrowserRouter, Routes, Route} from 'react-router-dom';
+import SavedBooksPage from './pages/SavedBooksPage';
 
 
 
@@ -14,6 +15,7 @@ return (
     <Route path="/" element ={<HomePage />} />
     <Route path="/books/:bookId" element={<BookDetailPage />} />
     <Route path="/SignInPage" element={<SignInPage />} />
+    <Route path="/saved-books" element={<SavedBooksPage/>} />
   </Routes>
   </BrowserRouter>
   );
