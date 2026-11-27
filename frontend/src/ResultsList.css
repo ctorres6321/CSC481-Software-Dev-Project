@@ -61,4 +61,4 @@
     outline-offset: 3px;
 }
 
-The alphabetizing happens in your JSX—this CSS handles the cards’ appearance.
+/* The alphabetizing happens in your JSX — this CSS handles the cards appearance. */
