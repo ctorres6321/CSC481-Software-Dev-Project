@@ -332,8 +332,9 @@ async function handleReviewUpdate()
               <button type="button" className="review-book-button" onClick={() => setShowReviewForm(true)}>
                 + Add a review
               </button>
-              {/* review form */}
-{showReviewForm && (
+              <Link to={`/books/${bookId}/forum`} className="forum-link">+ Discuss this book</Link>
+            </div>
+            {showReviewForm && (
     <div className="review-form">
         <h3>Write a Review</h3>
 
@@ -355,17 +356,16 @@ async function handleReviewUpdate()
             onChange={e => setReviewText(e.target.value)}
         />
 
-       <button type="button" className="submit-review-button" onClick={handleReviewSubmit}>
-    Submit Review
-      </button>
-
-      <button type="button" onClick={() => setShowReviewForm(false)}>
-      Cancel
-      </button>
+       <div className="review-form-actions">
+        <button type="button" className="submit-review-button" onClick={handleReviewSubmit}>
+          Submit Review
+        </button>
+        <button type="button" className="cancel-review-button" onClick={() => setShowReviewForm(false)}>
+          Cancel
+        </button>
+      </div>
     </div>
 )}
-              <Link to={`/books/${bookId}/forum`} className="forum-link">+ Discuss this book</Link>
-            </div>
 
           </div>
         </main> 
@@ -403,17 +403,18 @@ async function handleReviewUpdate()
             value={editText}
             onChange={e => setEditText(e.target.value)}
         />
-      <button
+      <div className="review-form-actions">
+        <button
             type="button"
             className="submit-review-button"
             onClick={handleReviewUpdate}
->
-    Save Changes
-</button>
-
-        <button type="button" onClick={() => setEditingReviewId(null)}>
-            Cancel
+        >
+          Save Changes
         </button>
+        <button type="button" className="cancel-review-button" onClick={() => setEditingReviewId(null)}>
+          Cancel
+        </button>
+      </div>
     </div>
 )}
 
@@ -423,6 +424,7 @@ async function handleReviewUpdate()
     <>
         <button
             type="button"
+            className="edit-review-button"
             onClick={() => {
                 setEditingReviewId(review.id);
                 setEditRating(review.rating);
@@ -434,6 +436,7 @@ async function handleReviewUpdate()
 
         <button
             type="button"
+            className="delete-review-button"
             onClick={() => handleReviewDelete(review.id)}
         >
             Delete Review
