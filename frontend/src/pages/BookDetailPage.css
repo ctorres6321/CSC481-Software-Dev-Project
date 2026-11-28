@@ -174,9 +174,9 @@
 display: inline-flex;
 align-items: center;
 justify-content: center;
-flex: 1 1 200px;          /* equal width, wraps on narrow screens */
-max-width: 260px;
-min-height: 56px;         /* equal height */
+flex: 1 1 0;
+min-width: 0;
+min-height: 52px;         /* equal height */
 padding: 14px 26px;
 background-color: #A44C37;
 color: #FFFCF6;
@@ -220,7 +220,8 @@ outline-offset: 4px;
 .book-detail-page .book-actions
 {
    display: flex;
-   flex-wrap: wrap;
+   flex-wrap: nowrap;
+   align-items: stretch;
    gap: 16px;
    margin-top: 30px;
 }
@@ -260,40 +261,199 @@ outline: 2px solid #482D1C;
 outline-offset: 4px;
 }
 
-/* smaller screens */
+/* ==================== Review Section ==================== */
+
+/* ---- review card ---- */
+.book-detail-page .review {
+  background: #fffcf6;
+  border: 1px solid #E4D6BE;
+  border-left: 5px solid #A44C37;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.book-detail-page .review h4 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #482D1C;
+}
+.book-detail-page .review .review-rating {
+  color: #805A2A;
+  font-weight: 600;
+}
+.book-detail-page .review p {
+  margin: 6px 0;
+  color: #604A3B;
+  line-height: 1.6;
+}
+.book-detail-page .review .review-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+.book-detail-page .review .review-actions button {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.book-detail-page .review .edit-review-button {
+  background: #fffcf6;
+  color: #805A2A;
+  border: 2px solid #805A2A;
+}
+.book-detail-page .review .edit-review-button:hover {
+  background: #A44C37;
+  color: #FFFCF6;
+  border-color: #8C3E2B;
+}
+.book-detail-page .review .delete-review-button {
+  background: #fffcf6;
+  color: #B00020;
+  border: 2px solid #B00020;
+}
+.book-detail-page .review .delete-review-button:hover {
+  background: #B00020;
+  color: #FFFCF6;
+}
+
+/* ---- review form ---- */
+.book-detail-page .review-form {
+  background: #fffcf6;
+  border: 1px solid #E4D6BE;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 4px 12px rgba(72, 45, 28, 0.06);
+}
+.book-detail-page .review-form h3 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  color: #482D1C;
+  text-align: center;
+}
+.book-detail-page .review-form .form-subtitle {
+  text-align: center;
+  color: #723116;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+.book-detail-page .review-form label {
+  display: block;
+  font-weight: 600;
+  color: #723116;
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+/* ---- rating dropdown (nicer select) ---- */
+.book-detail-page .review-form select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #CDBA97;
+  border-radius: 10px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.1rem;
+  color: #482D1C;
+  background: #fffcf6;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23723116' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.book-detail-page .review-form select:hover {
+  border-color: #A44C37;
+}
+.book-detail-page .review-form select:focus {
+  outline: none;
+  border-color: #A44C37;
+  box-shadow: 0 0 0 3px rgba(164, 76, 55, 0.15);
+}
+.book-detail-page .review-form textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 16px;
+  border: 2px solid #CDBA97;
+  border-radius: 10px;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.05rem;
+  color: #482D1C;
+  background: #fffcf6;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.book-detail-page .review-form textarea:hover {
+  border-color: #A44C37;
+}
+.book-detail-page .review-form textarea:focus {
+  outline: none;
+  border-color: #A44C37;
+  box-shadow: 0 0 0 3px rgba(164, 76, 55, 0.15);
+}
+/* ---- button row (submit + cancel) ---- */
+.book-detail-page .review-form .review-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.book-detail-page .review-form .submit-review-button {
+  flex: 1;
+  background: #A44C37;
+  color: #FFFCF6;
+  border: 2px solid #8C3E2B;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.book-detail-page .review-form .submit-review-button:hover {
+  background: #8C3E2B;
+  color: #FFFCF6;
+}
+.book-detail-page .review-form .submit-review-button:focus-visible {
+  outline: 2px solid #482D1C;
+  outline-offset: 2px;
+}
+.book-detail-page .review-form .cancel-review-button {
+  background: none;
+  border: 2px solid #CDBA97;
+  color: #723116;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.book-detail-page .review-form .cancel-review-button:hover {
+  background: #EFE2CA;
+  color: #482D1C;
+}
+.book-detail-page .review-form .cancel-review-button:focus-visible {
+  outline: 2px solid #482D1C;
+  outline-offset: 2px;
+}
+
+/* ---- responsive ---- */
 @media (max-width: 700px) {
+  .book-detail-page .book-actions {
+    flex-wrap: wrap;
+  }
+  .book-detail-page .book-actions > * {
+    flex-basis: calc(50% - 8px);
+  }
 
-    .book-detail-page .book-actions
-    {
-        flex-direction: column;
-        align-items: stretch;
-    }
+  .book-detail-page .review-form {
+    padding: 18px;
+  }
 
-    .book-detail-page .book-detail-header h1 {
-        font-size: 2.2rem;
-        gap: 10px;
-    }
-
-    .book-detail-logo {
-        width: 80px;
-    }
-
-    .book-detail-card {
-        flex-direction: column;
-        padding: 22px;
-        gap: 30px;
-    }
-
-    .book-cover-area
-    {
-        flex: none;
-        width: 100%;
-        max-width: 280px;
-        margin: 0 auto;
-    }
-
-    .book-detail-page .book-information h2
-    {
-        font-size: 2rem;
-    }
+  .book-detail-page .review .review-actions {
+    flex-direction: column;
+  }
 }

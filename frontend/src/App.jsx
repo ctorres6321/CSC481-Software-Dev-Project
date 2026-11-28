@@ -2,9 +2,10 @@ import './App.css';
 import HomePage from './pages/HomePage';
 import BookDetailPage from './pages/BookDetailPage';
 import SignInPage from './pages/SignInPage';
+import ForumPage from './pages/ForumPage';
+import DiscussionPage from './pages/DiscussionPage';
 import {BrowserRouter, Routes, Route} from 'react-router-dom';
 import SavedBooksPage from './pages/SavedBooksPage';
-
 
 
 // Our main for our application we change the website here
@@ -14,6 +15,8 @@ return (
   <Routes>
     <Route path="/" element ={<HomePage />} />
     <Route path="/books/:bookId" element={<BookDetailPage />} />
+    <Route path="/books/:bookId/forum" element={<ForumPage />} />
+    <Route path="/books/:bookId/forum/discussion/:discussionId" element={<DiscussionPage />} />
     <Route path="/SignInPage" element={<SignInPage />} />
     <Route path="/saved-books" element={<SavedBooksPage/>} />
   </Routes>
@@ -22,4 +25,3 @@ return (
 }
 
 export default App;
-
