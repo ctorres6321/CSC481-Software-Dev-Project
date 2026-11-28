@@ -5,6 +5,7 @@ import SignInPage from './pages/SignInPage';
 import ForumPage from './pages/ForumPage';
 import DiscussionPage from './pages/DiscussionPage';
 import {BrowserRouter, Routes, Route} from 'react-router-dom';
+import SavedBooksPage from './pages/SavedBooksPage';
 
 
 // Our main for our application we change the website here
@@ -17,6 +18,7 @@ return (
     <Route path="/books/:bookId/forum" element={<ForumPage />} />
     <Route path="/books/:bookId/forum/discussion/:discussionId" element={<DiscussionPage />} />
     <Route path="/SignInPage" element={<SignInPage />} />
+    <Route path="/saved-books" element={<SavedBooksPage/>} />
   </Routes>
   </BrowserRouter>
   );

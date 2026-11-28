@@ -26,7 +26,7 @@ function searchBooks(query) {
     SELECT books.* FROM books_fts
     JOIN books ON books.rowid = books_fts.rowid
     WHERE books_fts MATCH ?
-    ORDER BY bm25(books_fts, 10.0, 1.0) 
+    ORDER BY bm25(books_fts, 10.0, 1.0)
     LIMIT 20
   `);
   // appending * turns this into a prefix search, so "harr" matches "Harry"
@@ -38,7 +38,7 @@ function setupAccounts()
 {
   db.exec(`
     CREATE TABLE IF NOT EXISTS  accounts (
-    id TEXT PRIMARY KEY, 
+    id TEXT PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
@@ -148,9 +148,22 @@ function setupSavedBooks() {
   `);
 }
 
+/*
 function saveBook(accountId, bookId) {
   return db.prepare('INSERT OR IGNORE INTO saved_books (account_id, book_id) VALUES (?, ?)')
     .run(accountId, String(bookId));
+}
+*/
+
+//funtion savedBook with 4 book limit saved by each account
+function saveBook(accountId, bookId )
+{
+  const existing = db.prepare
+  (`
+    INSERT OR IGNORE INTO saved_books(account_id, book_id)
+    SELECT?,? WHERE(SELECT COUNT(*) FROM saved_books WHERE account_id=?)<4
+  `);
+  return existing.run(accountId, String(bookId), accountId);
 }
 
 function unsaveBook(accountId, bookId) {

@@ -7,8 +7,14 @@ function BookDetailPage() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [coverError, setCoverError] = useState(false); 
-  
+
+  //saved book system
+  const [coverError, setCoverError] = useState(false);//to handle if cover image is not available
+  const[isSaved,setIsSaved] = useState(false);//to check if the book is already saved in the user's list
+  const[isFull,setIsFull] = useState(false);//to check if the user's saved book list is full
+  const[savedBooksLoading, setSavedBooksLoading]= useState(true);// to check if the saved books are still loading from the backend
+
+
   //review system
   const [reviews, setReviews] = useState([]); //stores the reviews for selected book
   const [showReviewForm, setShowReviewForm] = useState(false); //controls whether the review form is visible
@@ -21,8 +27,9 @@ function BookDetailPage() {
   const [editText, setEditText] = useState('');
   //gets the sected book from backend
 
+  //gets the selected book from backend
   // this is to limit the descritpition to only a couple lines and expand on click
-  const [expanded, setExpanded] = useState(false); 
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,7 +51,7 @@ function BookDetailPage() {
       }
       return res.json();
     })
-    .then(data => 
+    .then(data =>
       {
         setBook(data);
         setLoading(false);
@@ -57,7 +64,82 @@ function BookDetailPage() {
     });
 
     return () => controller.abort();
+
+
+    }, [bookId]);
+
+  //checking if the current book being displayed in book detail page  is already saved
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const controller = new AbortController();
+    setIsSaved(false);
+    setIsFull(false);
+    setSavedBooksLoading(true);
+    if(!token)
+    {
+      setSavedBooksLoading(false);
+      return;
+    }
+
+    fetch('http://localhost:3000/api/saved-books',{
+      headers:{Authorization: `Bearer ${token}`},signal:controller.signal})
+      .then(res=> {
+        if (!res.ok)
+        {
+          throw new Error("Failed to load saved books");
+        }
+        return res.json();})
+
+    .then(books=>{
+      setIsSaved(books.some(book => book.bookId === bookId));
+      setIsFull(books.length >=4); })
+
+    .catch(err=>{
+      if(err.name !== 'AbortError')
+      {
+        console.error("Error checking saved books:", err);
+      }
+    })
+
+    .finally(()=> {
+      if(!controller.signal.aborted)
+      {
+       setSavedBooksLoading(false);
+      }
+    });
+
+
+return () => controller.abort();
+
   }, [bookId]);
+
+
+//make add book in bookdetail page, save selected book to users account
+  const addBookToSavedList = async()=>
+  {
+    const token = localStorage.getItem('token');
+    if(!token)
+    {
+      alert("Sign in to save books");
+      return;
+    }
+ try{
+  const res = await fetch(`http://localhost:3000/api/saved-books/${encodeURIComponent(bookId)}`,
+    {method: 'POST', headers:{Authorization: `Bearer ${token}`} });
+
+      const data = await res.json();
+      if(!res.ok)
+      {
+        alert(data.error || 'Unable to save book from book detail page');
+        return;
+      }
+
+      setIsSaved(true);
+    }catch(err){
+      console.error('Error saving books:', err);
+    alert('Falied to save  book.');
+    }
+  };
 
   //gets the reviews for selected book
 useEffect(() => {
@@ -67,21 +149,21 @@ useEffect(() => {
 
     fetch(`http://localhost:3000/api/books/${encodeURIComponent(bookId)}/reviews`,
     { signal: controller.signal })
-        .then(res => 
+        .then(res =>
           {
-            if (!res.ok) 
+            if (!res.ok)
               {
                 throw new Error('Failed to load reviews');
             }
             return res.json();
         })
-        .then(data => 
+        .then(data =>
           {
             setReviews(data);
         })
-        .catch(err => 
+        .catch(err =>
           {
-            if (err.name !== 'AbortError') 
+            if (err.name !== 'AbortError')
               {
                 console.error(err);
             }
@@ -105,10 +187,12 @@ async function handleReviewSubmit()
     {
         alert('Please write a review');
         return;
+
     }
 
     try
     {
+
         const response = await fetch('http://localhost:3000/api/reviews', {
             method: 'POST',
             headers: {
@@ -122,7 +206,7 @@ async function handleReviewSubmit()
             })
         });
 
-        const data = await response.json();   
+        const data = await response.json();
 
         if (!response.ok)
         {
@@ -242,7 +326,7 @@ async function handleReviewUpdate()
             }
         });
 
-         const data = await response.json(); 
+         const data = await response.json();
 
         if (!response.ok)
         {
@@ -262,7 +346,8 @@ async function handleReviewUpdate()
     {
         alert('Could not connect to the server.');
     }
-}
+
+  }
   return (
     <div className="book-detail-page">
     {/* page title */}
@@ -326,9 +411,15 @@ async function handleReviewUpdate()
 
             </section>
             {/*save book button*/}
+            {/*connected to saved books functionality */}
 
             <div className="book-actions">
-              <button type="button" className="save-book-button">+ Add to saved books</button>
+              <button type="button" className="save-book-button"
+                onClick={addBookToSavedList} disabled={savedBooksLoading|| isSaved|| isFull}>
+                {savedBooksLoading ? "Checking list..." : isSaved ? "Saved in list"
+                 : isFull ? "List is full" : "+ Add to saved books"}
+                </button>
+
               <button type="button" className="review-book-button" onClick={() => setShowReviewForm(true)}>
                 + Add a review
               </button>
@@ -368,7 +459,7 @@ async function handleReviewUpdate()
 )}
 
           </div>
-        </main> 
+        </main>
         {/* displays reviews for the selected book */}
 <section className="book-reviews">
     <h3>Book Reviews</h3>
