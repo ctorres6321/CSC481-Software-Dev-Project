@@ -79,7 +79,7 @@ function HomePage()
         </div>
 
         <nav className="side-links">
-          <a href="#">About</a>
+          <Link to="/about">About</Link>
         </nav>
       </section>
 
