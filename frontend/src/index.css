@@ -109,3 +109,23 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Shared cream background across the whole app */
+:root {
+  color-scheme: light;
+  --bg: #f8f1e5;
+  --text: #482d1c;
+  --text-h: #482d1c;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+  background-color: #f8f1e5;
+  color: #482d1c;
+}
+
+body {
+  margin: 0;
+}
