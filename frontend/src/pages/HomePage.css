@@ -1,445 +1,599 @@
 @import url('https://fonts.googleapis.com/css2?family=Lobster&display=swap');
-.homepage
-{
-    /*romoves extra  space outside homepage container */
-   margin: 0;
-   /*removes extra space outside of hompage container*/
-   padding:0 ;
+
+/* Main page */
+
+.homepage.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px clamp(18px, 4vw, 42px);
+  border: 6px double #805a2a;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(233, 210, 168, 0.35),
+      transparent 60%
+    ),
+    #f8f1e5;
+  color: #482d1c;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.6;
+  text-align: left;
+  color-scheme: light;
 }
 
 .homepage,
-.homepage *
-{
-    /*applies box-sizing to every elemt in homepage */
-    box-sizing: border-box;
+.homepage * {
+  box-sizing: border-box;
 }
 
-body
-{
-    font-family: "Times New Roman", Times,Sans-serif;
-    font-weight: normal;
-    background-color: #f8f1e5;
-    color:#482D1C;
-    line-height: 1.5;
+.homepage h1,
+.homepage h2,
+.homepage h3,
+.homepage p {
+  margin: 0;
 }
 
-.page
-{
-    /*to adjust page width*/
-    max-width: 1200px;
-    width: 95%;
-    margin: 0 auto;
-    padding: 20px;
+.homepage h1,
+.homepage h2,
+.homepage h3 {
+  color: #482d1c;
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: normal;
 }
 
-/* Page Title */
-.page-title
-{
-    text-align: center;
-    padding-bottom: 15px;
-    border-bottom: 3px solid #CDBA97;
-    margin-bottom: 25px;
+.homepage a:focus-visible,
+.homepage button:focus-visible {
+  outline: 3px solid #a44c37;
+  outline-offset: 5px;
 }
 
-.page-title h1
-{
-    font-size: 4rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    color:#482D1C;
-    font-family: "Lobster", cursive;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    margin: 20px 0;
+/* Header and navigation */
+
+.homepage .nook-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #cdb997;
 }
 
-/* Main Container */
-.main-container
-{
-
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 25px;
-    border: 1px solid #e4d6be;
-    border-radius: 20px;
-    background-color: #EFE2CA;
-    box-shadow: 0 8px 24px rgba(72, 45, 28, 0.06);
-    padding: 28px;
-
+.homepage .nook-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #482d1c;
+  text-decoration: none;
 }
 
-/* left side : search bar */
-.search-area
-{
-    /*expand the search bar to fit area*/
-    flex: 1;
-    min-width:0;
+.homepage .nook-brand img {
+  width: 78px;
+  height: auto;
 }
 
-/*search componet*/
-.search-component
-{
-    min-width:0;
-    width:100%;
+.homepage .nook-brand span {
+  font-family: "Lobster", Georgia, cursive;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.2;
 }
 
-/*search bar*/
-.search-box
-{
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 75px;
-    padding: 12px 20px;
-    background-color: #FFFCF6;
-    border : 1.5px solid #CDBA97;
-    border-radius: 16px;
-    box-shadow:  0 4px 12px rgba(72, 45, 28,0.07);
+.homepage .nook-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.search-icon
-{
-    margin-right: 15px;
-    font-size: 1.5rem;
-    color:#805A2A
+.homepage .nook-nav a {
+  padding: 8px 13px;
+  border-radius: 22px;
+  color: #482d1c;
+  font-size: 15px;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
-/*input*/
-.search-box input
-{
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    border: none;
-    outline: none;
-    font-size: 1.2rem;
-    font-family: "Times New Roman", Times, serif;
-    background: transparent;
-    color:#482D1C;
-    text-align:left;
-    padding:0;
+.homepage .nook-nav a:hover {
+  background: #e9dcc3;
 }
 
-.search-box input::placeholder
-{
-    color:#805A2A;
-    opacity:1;
-}
-/*Search glass icon*/
-.search-icon
-{
-    display:flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 15px;
-    font-size: 1.5rem;
-    flex-shrink:0;
+.homepage .nook-nav .nook-nav-active {
+  background: #656545;
+  color: #fffcf6;
 }
 
-.search-box input::placeholder
-{
-    color: #805A2A;
-}
-/* highlights when typing*/
-.search-box:focus-within
-{
-    outline:2px solid #805A2A;
-    outline-offset: 3px;
-}
+/* Sign-in and welcome */
 
-.content-placeholder
-{
-    border: 2px dashed #CDBA97;
-    border-radius: 16px;
-    padding: 50px;
-    text-align: center;
-    color: #723116;
-    font-style: italic;
-    background-color: #F8F1E5;
-
-}
-
-/* Right side: links */
-/* vertical stack for Account, Review, and About */
-.side-links
-{
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    /*vertical stack will use up remainaing space*/
-    flex: 0 0 120px;
-    padding-top: 5px;
-}
-
-.side-links a
-{
-    color: #482D1C;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 1.1rem;
-    padding: 9px 12px;
-    border-bottom: 1px solid #999269;
-    border-radius: 10px;
-    background-color: #d9d88e;
-    text-align: center;
-    transition: background-color 0.2s ease;
-}
-.side-links a:hover
-{
-    color: #A44C37;
-    background-color: #c9caa0;
-    text-decoration: none;
-}
-
-/* Saved Books */
-.saved-books
-{
-    margin-top: 30px;
-}
-
-.saved-books h2
-{
-    font-family: "Times New Roman", Times, serif;
-    font-weight: normal;
-    text-align: left;
-    font-size: 1.8rem;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #CDBA97;
-    color: #482D1C;
-
-}
-
-.book-row
-{
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap ;
-}
-
-.book-icon
-{
-    width: 130px;
-    height: 180px;
-    background-color: #A44C37;
-    border: 2px solid #723116;
-    border-radius: 5px 14px 14px 5px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 3px 5px 10px rgba(72, 45, 28,0.14);
-    position: relative;
-    background-image: linear-gradient(
-        to right,
-        rgba(72, 45, 28, 0.22) 0px,
-        rgba(72, 45, 28, 0.22) 9px,
-        rgba(233, 210, 168, 0.25) 9px,
-        rgba(233, 210, 168, 0.25) 11px,
-        transparent 11px
-    );
-}
-/* decoration cover border */
-.book-icon::before
-{
-    content: "";
-    position: absolute;
-    top: 13px;
-    bottom: 13px;
-    left: 20px;
-    right: 12px;
-    border: 1px solid rgba(233, 210, 168, 0.45);
-    border-radius: 3px 7px 7px 3px;
-    pointer-events: none;
-}
-/* olive book */
-.book-icon:nth-child(3n + 2)
-{
-    background-color: #999269;
-    border-color: #805A2A;
-}
-
-/* brown book */
-.book-icon:nth-child(3n)
-{
-    background-color: #805A2A;
-    border-color: #482D1C;
-}
-/*saved books circle icons*/
-.add-book-icon
-{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 40px;
-    height: 40px;
-    border: 2px solid #482D1C;
-    border-radius: 50%;
-    font-size: 28px;
-    font-weight: normal;
-    color: #482D1C;
-    background-color: #f8efdf;
-    /* to display cursor with hovering over add button*/
-    cursor: pointer;
-    padding: 0;
-    position: relative;
-    z-index: 1;
-}
-
-.add-book-icon:hover
-{
-    background-color: #e9d2a8;
-}
-.add-book-icon:focus-visible,
-.side-links a:focus-visible
-{
-    outline: 2px solid #482d1c;
-    outline-offset: 4px;
-}
-
-/*homepage book icons*/
-.homepage .book-icon
-{
-    height:180px;
-    width: 130px;
-    flex: 0 0  130px;
-    position:relative;
-    overflow:hidden;
-    box-sizing:border-box;
-}
-
-/*book slots with covers*/
-.homepage .book-icon .homepage-book-cover
-{
-    display:block;
-    width:100%;
-    height:100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: cover;
-    border-radius: 4px 12px 12px 4px;
-    position: relative;
-}
-/*clickable area for book icons*/
-.homepage .saved-book-link
-{
-    display: block;
-    width: 100%;
-    height: 100%;
-    z-index:2;
-    position:relative;
-}
-.homepage .saved-book-link:hover
-{
-    cursor:pointer;
-}
-
-
-
-/* footer */
-.footer
-{
-    margin-top: 40px;
-    text-align: center;
-    border-top: 1px solid #CDBA97;
-    padding-top: 15px;
-    color: #805A2A;
-    font-size: 0.9rem;
-}
-/* books next to title */
-.title-books
-{
-    width: 140px;
-    height: auto;
-    flex-shrink: 0;
-}
-
-/* adjusts for smaller screens */
-@media (max-width: 600px)
-{
-    .page-title h1
-    {
-        font-size: 2.4rem;
-        gap: 10px;
-    }
-
-    .title-books
-    {
-        width: 85px;
-    }
-
-    .main-container
-    {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 20px;
-    }
-
-    .side-links
-    {
-        flex: initial;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-}
-
-.auth-bar {
+.homepage .nook-auth {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 12px;
-  margin: 10px 0;
-  color: #4a2c1a;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 0;
+  color: #68513f;
+  font-size: 14px;
 }
 
-/* Sign In link in the auth bar */
-.auth-bar a,
-.auth-bar a:visited {
-  color: #482D1C;
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.auth-bar a:hover {
-  color: #A44C37;
-}
-
-.auth-bar a:focus-visible {
-  outline: 2px solid #482D1C;
-  outline-offset: 4px;
-}
-
-.sign-out-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  font-weight: bold;
+.homepage .nook-auth a,
+.homepage .nook-auth button {
+  padding: 5px 12px;
+  border: 1px solid #a58a62;
+  border-radius: 6px;
+  background: #fffcf6;
+  color: #723116;
   font: inherit;
-  color: inherit;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.sign-out-btn:hover {
-  opacity: 0.9;
-  color: inherit;
-  }
-
-/*Saved Books Title Link*/
-.homepage .saved-books-title-link
-{
-    color: inherit;
-    text-decoration: none;
-    cursor: poniter;
-
+.homepage .nook-auth a:hover,
+.homepage .nook-auth button:hover {
+  background: #e9dcc3;
 }
 
-.homepage .saved-books-title-link:hover
-{
-    color:#A44C37;
-    text-decoration: underline;
-    text-underline-offset: 5px;
+/* Welcome and search panel */
+
+.homepage .nook-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: clamp(22px, 4vw, 40px);
+  border: 4px double #805a2a;
+  border-radius: 22px;
+  background: #f3e8d5;
+  box-shadow: 0 8px 22px rgba(72, 45, 28, 0.07);
+}
+
+.homepage .nook-eyebrow {
+  margin-bottom: 15px;
+  color: #656545;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.homepage .nook-hero h1 {
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.homepage .nook-intro {
+  max-width: 510px;
+  margin-top: 18px;
+  color: #68513f;
+  font-size: 17px;
+}
+
+.homepage .nook-hero-art {
+  text-align: center;
+}
+
+.homepage .nook-sparkle {
+  display: block;
+  margin-bottom: 8px;
+  color: #805a2a;
+  font-size: 26px;
+}
+
+.homepage .nook-hero-art img {
+  display: block;
+  width: 100%;
+  max-width: 235px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 10px 8px rgba(72, 45, 28, 0.14));
+}
+
+.homepage .nook-hero-art p {
+  margin-top: 14px;
+  color: #723116;
+  font-size: 15px;
+  font-style: italic;
+}
+
+/* Existing SearchBar component */
+
+.homepage .search-area {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.homepage .search-component {
+  width: 100%;
+  min-width: 0;
+}
+
+.homepage .search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 18px;
+  border: 1px solid #805a2a;
+  border-radius: 12px;
+  background: #fffcf6;
+  box-shadow: 0 4px 12px rgba(72, 45, 28, 0.06);
+}
+
+.homepage .search-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #805a2a;
+  font-size: 22px;
+}
+
+.homepage .search-box input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #482d1c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  text-align: left;
+}
+
+.homepage .search-box input::placeholder {
+  color: #78634e;
+  opacity: 1;
+}
+
+.homepage .search-box:focus-within {
+  outline: 2px solid #a44c37;
+  outline-offset: 3px;
+}
+
+/* Saved bookshelf heading */
+
+.homepage .saved-books {
+  margin-top: 38px;
+}
+
+.homepage .nook-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.homepage .nook-shelf-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.homepage .nook-shelf-title h2 {
+  font-size: clamp(27px, 3.5vw, 36px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.homepage .nook-book-count {
+  padding-left: 16px;
+  border-left: 1px solid #a58a62;
+  color: #656545;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.homepage .nook-view-all {
+  color: #873b2a;
+  font-size: 16px;
+  text-underline-offset: 5px;
+}
+
+.homepage .nook-empty-message {
+  margin-bottom: 22px;
+  color: #68513f;
+  font-size: 16px;
+}
+
+.homepage .nook-notice {
+  padding: 24px;
+  border: 1px solid #cdb997;
+  border-radius: 12px;
+  background: #fffcf6;
+  color: #68513f;
+}
+
+.homepage .nook-error {
+  border-color: #a44c37;
+  color: #873b2a;
+}
+
+/* Four book cards */
+
+.homepage .book-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.homepage .nook-book-card {
+  min-width: 0;
+  border: 1px solid #a58a62;
+  border-radius: 14px;
+  background: #fffcf6;
+  box-shadow: 0 5px 12px rgba(72, 45, 28, 0.08);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.homepage .nook-book-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 20px 14px;
+  border-radius: inherit;
+  color: #482d1c;
+  text-align: center;
+  text-decoration: none;
+}
+
+.homepage .nook-cover,
+.homepage .nook-placeholder-cover {
+  position: relative;
+  width: 100%;
+  max-width: 175px;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: 4px 9px 9px 4px;
+  background: #934530;
+  box-shadow: 4px 5px 9px rgba(72, 45, 28, 0.18);
+}
+
+.homepage .nook-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 18px;
+  border: 5px double #d8bd83;
+  color: #fff5df;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.homepage .homepage-book-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #efe2ca;
+}
+
+.homepage .nook-book-card h3 {
+  margin-bottom: 7px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.homepage .nook-author {
+  margin-bottom: 16px;
+  color: #68513f;
+  font-size: 14px;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.homepage .nook-book-action {
+  margin-top: auto;
+  padding-top: 4px;
+  color: #873b2a;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Empty slots styled as vintage books */
+
+.homepage .nook-placeholder-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 12px;
+  border: 5px double #d8bd83;
+  color: #fff5df;
+  box-shadow:
+    inset 7px 0 rgba(0, 0, 0, 0.15),
+    4px 5px 9px rgba(72, 45, 28, 0.18);
+}
+
+.homepage .nook-card-2 .nook-placeholder-cover {
+  background: #606342;
+}
+
+.homepage .nook-card-3 .nook-placeholder-cover {
+  background: #805a2a;
+}
+
+.homepage .nook-card-4 .nook-placeholder-cover {
+  background: #633c2d;
+}
+
+.homepage .nook-placeholder-label {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.homepage .nook-placeholder-title {
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.homepage .nook-add-symbol {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d8bd83;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.homepage .nook-placeholder-flourish {
+  color: #e9d2a8;
+  font-size: 24px;
+}
+
+/* Footer */
+
+.homepage .nook-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid #cdb997;
+  color: #68513f;
+  text-align: center;
+}
+
+.homepage .nook-footer > span {
+  color: #805a2a;
+  font-size: 27px;
+}
+
+.homepage .nook-footer p {
+  font-size: 15px;
+  font-style: italic;
+}
+
+.homepage .nook-footer a {
+  color: #873b2a;
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+
+/* Hover and smaller screens */
+
+@media (hover: hover) {
+  .homepage .nook-book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(72, 45, 28, 0.14);
+  }
+}
+
+@media (max-width: 850px) {
+  .homepage .nook-header {
+    justify-content: center;
+  }
+
+  .homepage .book-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .homepage.page {
+    padding: 20px 14px;
+  }
+
+  .homepage .nook-brand {
+    gap: 10px;
+  }
+
+  .homepage .nook-brand img {
+    width: 55px;
+  }
+
+  .homepage .nook-nav {
+    justify-content: center;
+  }
+
+  .homepage .nook-nav a {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+
+  .homepage .nook-auth {
+    justify-content: center;
+  }
+
+  .homepage .nook-hero {
+    grid-template-columns: 1fr;
+    padding: 24px 18px;
+  }
+
+  .homepage .nook-hero-art {
+    display: none;
+  }
+
+  .homepage .nook-intro {
+    font-size: 16px;
+  }
+
+  .homepage .search-box {
+    padding: 12px;
+  }
+
+  .homepage .search-box input {
+    font-size: 16px;
+  }
+
+  .homepage .book-row {
+    gap: 12px;
+  }
+
+  .homepage .nook-book-link {
+    padding: 14px 10px;
+  }
+
+  .homepage .nook-book-card h3 {
+    font-size: 16px;
+  }
+
+  .homepage .nook-placeholder-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .homepage .book-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage .nook-book-card,
+  .homepage .nook-nav a {
+    transition: none;
+  }
+
+  .homepage .nook-book-card:hover {
+    transform: none;
+  }
 }

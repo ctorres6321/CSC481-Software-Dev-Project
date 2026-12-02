@@ -1,36 +1,50 @@
 import { useState, useEffect } from 'react';
-import './BookDetailPage.css';
 import { useParams, Link } from 'react-router-dom';
+import './BookDetailPage.css';
+
+const API = 'http://localhost:3000/api';
+
+// Handles JSON responses, including responses without a body.
+async function readResponse(response, fallback) {
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(data?.error || fallback);
+  }
+
+  return data;
+}
 
 function BookDetailPage() {
-  const { bookId } = useParams(); // This pulls the :bookId segment out of the URL
+  const { bookId } = useParams();
+
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [coverError, setCoverError] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
-  //saved book system
-  const [coverError, setCoverError] = useState(false);//to handle if cover image is not available
-  const[isSaved,setIsSaved] = useState(false);//to check if the book is already saved in the user's list
-  const[isFull,setIsFull] = useState(false);//to check if the user's saved book list is full
-  const[savedBooksLoading, setSavedBooksLoading]= useState(true);// to check if the saved books are still loading from the backend
+  // Saved books
+  const [isSaved, setIsSaved] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  const [savedBooksLoading, setSavedBooksLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-
-  //review system
-  const [reviews, setReviews] = useState([]); //stores the reviews for selected book
-  const [showReviewForm, setShowReviewForm] = useState(false); //controls whether the review form is visible
-  const [rating, setRating] = useState(5); //stores the users rating and review text
+  // Reviews
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState('');
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
+  const [reviewBusy, setReviewBusy] = useState(false);
 
-  //edit review system
+  // Editing reviews
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [editRating, setEditRating] = useState(5);
   const [editText, setEditText] = useState('');
-  //gets the sected book from backend
 
-  //gets the selected book from backend
-  // this is to limit the descritpition to only a couple lines and expand on click
-  const [expanded, setExpanded] = useState(false);
-
+  // Load book details.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -38,509 +52,753 @@ function BookDetailPage() {
     setError('');
     setBook(null);
     setCoverError(false);
+    setExpanded(false);
+    setShowReviewForm(false);
+    setEditingReviewId(null);
+    setReviewText('');
+    setRating(5);
 
-    fetch(`http://localhost:3000/api/books/${encodeURIComponent(bookId)}`,
-    { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) {
-        throw new Error(
-          res.status === 404
-          ? 'book not found'
-          : 'Unable to load book'
+    async function loadBook() {
+      try {
+        const response = await fetch(
+          `${API}/books/${encodeURIComponent(bookId)}`,
+          { signal: controller.signal }
         );
-      }
-      return res.json();
-    })
-    .then(data =>
-      {
+
+        const data = await readResponse(
+          response,
+          response.status === 404
+            ? 'Book not found.'
+            : 'Unable to load this book.'
+        );
+
         setBook(data);
-        setLoading(false);
-      })
-    .catch(err => {
-      if (err.name !== 'AbortError') {
-        setError(err.message);
-        setLoading(false);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    });
+    }
 
+    loadBook();
     return () => controller.abort();
+  }, [bookId]);
 
-
-    }, [bookId]);
-
-  //checking if the current book being displayed in book detail page  is already saved
+  // Check whether this book is already saved.
   useEffect(() => {
-    const token = localStorage.getItem('token');
     const controller = new AbortController();
+    const token = localStorage.getItem('token');
+
     setIsSaved(false);
     setIsFull(false);
     setSavedBooksLoading(true);
-    if(!token)
-    {
+
+    if (!token) {
       setSavedBooksLoading(false);
       return;
     }
 
-    fetch('http://localhost:3000/api/saved-books',{
-      headers:{Authorization: `Bearer ${token}`},signal:controller.signal})
-      .then(res=> {
-        if (!res.ok)
-        {
-          throw new Error("Failed to load saved books");
+    async function checkSavedBooks() {
+      try {
+        const response = await fetch(`${API}/saved-books`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+
+        const books = await readResponse(
+          response,
+          'Unable to check your bookshelf.'
+        );
+
+        setIsSaved(
+          books.some((savedBook) => String(savedBook.bookId) === bookId)
+        );
+        setIsFull(books.length >= 4);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.error('Error checking saved books:', err);
         }
-        return res.json();})
-
-    .then(books=>{
-      setIsSaved(books.some(book => book.bookId === bookId));
-      setIsFull(books.length >=4); })
-
-    .catch(err=>{
-      if(err.name !== 'AbortError')
-      {
-        console.error("Error checking saved books:", err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSavedBooksLoading(false);
+        }
       }
-    })
+    }
 
-    .finally(()=> {
-      if(!controller.signal.aborted)
-      {
-       setSavedBooksLoading(false);
-      }
-    });
-
-
-return () => controller.abort();
-
+    checkSavedBooks();
+    return () => controller.abort();
   }, [bookId]);
 
-
-//make add book in bookdetail page, save selected book to users account
-  const addBookToSavedList = async()=>
-  {
-    const token = localStorage.getItem('token');
-    if(!token)
-    {
-      alert("Sign in to save books");
-      return;
-    }
- try{
-  const res = await fetch(`http://localhost:3000/api/saved-books/${encodeURIComponent(bookId)}`,
-    {method: 'POST', headers:{Authorization: `Bearer ${token}`} });
-
-      const data = await res.json();
-      if(!res.ok)
-      {
-        alert(data.error || 'Unable to save book from book detail page');
-        return;
-      }
-
-      setIsSaved(true);
-    }catch(err){
-      console.error('Error saving books:', err);
-    alert('Falied to save  book.');
-    }
-  };
-
-  //gets the reviews for selected book
-useEffect(() => {
+  // Load reviews.
+  useEffect(() => {
     const controller = new AbortController();
 
     setReviews([]);
+    setReviewsError('');
+    setReviewsLoading(true);
 
-    fetch(`http://localhost:3000/api/books/${encodeURIComponent(bookId)}/reviews`,
-    { signal: controller.signal })
-        .then(res =>
-          {
-            if (!res.ok)
-              {
-                throw new Error('Failed to load reviews');
-            }
-            return res.json();
-        })
-        .then(data =>
-          {
-            setReviews(data);
-        })
-        .catch(err =>
-          {
-            if (err.name !== 'AbortError')
-              {
-                console.error(err);
-            }
-        });
-
-    return () => controller.abort();
-}, [bookId]);
-
-//submits a review for the selected book
-async function handleReviewSubmit()
-{
-    const token = localStorage.getItem('token');
-
-    if (!token)
-    {
-        alert('Please sign in to write a review');
-        return;
-    }
-
-    if (!reviewText.trim())
-    {
-        alert('Please write a review');
-        return;
-
-    }
-
-    try
-    {
-
-        const response = await fetch('http://localhost:3000/api/reviews', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                bookId: bookId,
-                rating: rating,
-                text: reviewText
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok)
-        {
-            alert(data.error || 'Failed to submit review');
-            return;
-        }
-
-        alert('Review submitted successfully!');
-        setReviewText('');
-        setRating(5);
-        setShowReviewForm(false);
-
-        //reload reviews after submitting
-        const reviewsResponse = await fetch(
-            `http://localhost:3000/api/books/${encodeURIComponent(bookId)}/reviews`
-        );
-
-        if (reviewsResponse.ok)
-        {
-            const updatedReviews = await reviewsResponse.json();
-            setReviews(updatedReviews);
-        }
-    }
-    catch (err)
-    {
-        console.error(err);
-        alert('Could not connect to the server');
-    }
-}
-
-//saves changes to an existing review
-async function handleReviewUpdate()
-{
-    const token = localStorage.getItem('token');
-
-    if (!token)
-    {
-        alert('Please sign in to edit your review');
-        return;
-    }
-
-    if (!editText.trim())
-    {
-        alert('Please write a review');
-        return;
-    }
-
-    try
-    {
+    async function loadReviews() {
+      try {
         const response = await fetch(
-            `http://localhost:3000/api/reviews/${editingReviewId}`,
-            {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    rating: editRating,
-                    text: editText
-                })
-            }
+          `${API}/books/${encodeURIComponent(bookId)}/reviews`,
+          { signal: controller.signal }
         );
 
-       const data = await response.json();
-
-        if (!response.ok)
-        {
-            alert(data.error || 'Failed to update review');
-            return;
-        }
-
-        alert('Review updated successfully!');
-        setEditingReviewId(null);
-
-        //reload reviews after editing
-        const reviewsResponse = await fetch(
-            `http://localhost:3000/api/books/${encodeURIComponent(bookId)}/reviews`
+        const data = await readResponse(
+          response,
+          'Unable to load reviews.'
         );
 
-        if (reviewsResponse.ok)
-        {
-            const updatedReviews = await reviewsResponse.json();
-            setReviews(updatedReviews);
+        setReviews(data);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setReviewsError(err.message);
         }
+      } finally {
+        if (!controller.signal.aborted) {
+          setReviewsLoading(false);
+        }
+      }
     }
-    catch (err)
-    {
-        console.error(err);
-        alert('Could not connect to the server');
+
+    loadReviews();
+    return () => controller.abort();
+  }, [bookId]);
+
+  async function refreshReviews() {
+    setReviewsError('');
+
+    try {
+      const response = await fetch(
+        `${API}/books/${encodeURIComponent(bookId)}/reviews`
+      );
+
+      const data = await readResponse(
+        response,
+        'Your change was saved, but reviews could not be refreshed. Please reload.'
+      );
+
+      setReviews(data);
+    } catch (err) {
+      setReviewsError(err.message);
     }
+  }
+
+  async function addBookToSavedList() {
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      alert('Please sign in to save books.');
+      return;
+    }
+
+    if (saving || savedBooksLoading) return;
+
+if (!isSaved && isFull) {
+  alert('Your bookshelf is full. Remove a book first.');
+  return;
 }
-  //deletes a review
-  async function handleReviewDelete(reviewId)
-  {
-    const confirmDelete = window.confirm('Are you sure you want to delete this review?');
 
-    if (!confirmDelete)
-    {
-        return;
+const removing = isSaved;
+
+    setSaving(true);
+
+    try {
+      const response = await fetch(
+        `${API}/saved-books/${encodeURIComponent(bookId)}`,
+        {
+          method: removing ? 'DELETE' : 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      await readResponse(
+  response,
+  removing ? 'Unable to remove this book.' : 'Unable to save this book.'
+);
+
+setIsSaved(!removing);
+
+if (removing) {
+  setIsFull(false);
+}
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setSaving(false);
     }
+  }
+
+  function openReviewForm() {
+    if (!localStorage.getItem('token')) {
+      alert('Please sign in to write a review.');
+      return;
+    }
+
+    setShowReviewForm(true);
+  }
+
+  async function handleReviewSubmit(event) {
+    event.preventDefault();
 
     const token = localStorage.getItem('token');
 
-    if (!token)
-    {
-        alert('You must be logged in to delete a review.');
-        return;
+    if (!token) {
+      alert('Please sign in to write a review.');
+      return;
     }
 
-    try
-    {
-        const response = await fetch(`http://localhost:3000/api/reviews/${reviewId}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-         const data = await response.json();
-
-        if (!response.ok)
-        {
-            alert(data.error || 'Failed to delete review.');
-            return;
-        }
-
-        alert('Review deleted successfully!');
-
-        //reload the reviews
-        const reviewsResponse = await fetch(`http://localhost:3000/api/books/${bookId}/reviews`);
-        const reviewsData = await reviewsResponse.json();
-
-        setReviews(reviewsData);
-    }
-    catch (err)
-    {
-        alert('Could not connect to the server.');
+    if (!reviewText.trim()) {
+      alert('Please write a review.');
+      return;
     }
 
+    if (reviewBusy) return;
+    setReviewBusy(true);
+
+    try {
+      const response = await fetch(`${API}/reviews`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          bookId,
+          rating,
+          text: reviewText.trim(),
+        }),
+      });
+
+      await readResponse(response, 'Unable to submit your review.');
+
+      setReviewText('');
+      setRating(5);
+      setShowReviewForm(false);
+      await refreshReviews();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setReviewBusy(false);
+    }
   }
+
+  async function handleReviewUpdate(event) {
+    event.preventDefault();
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      alert('Please sign in to edit your review.');
+      return;
+    }
+
+    if (!editText.trim()) {
+      alert('Please write a review.');
+      return;
+    }
+
+    if (reviewBusy) return;
+    setReviewBusy(true);
+
+    try {
+      const response = await fetch(
+        `${API}/reviews/${encodeURIComponent(editingReviewId)}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            rating: editRating,
+            text: editText.trim(),
+          }),
+        }
+      );
+
+      await readResponse(response, 'Unable to update your review.');
+
+      setEditingReviewId(null);
+      await refreshReviews();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setReviewBusy(false);
+    }
+  }
+
+  async function handleReviewDelete(reviewId) {
+    if (reviewBusy) return;
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      alert('Please sign in to delete your review.');
+      return;
+    }
+
+    if (!window.confirm('Are you sure you want to delete this review?')) {
+      return;
+    }
+
+    setReviewBusy(true);
+
+    try {
+      const response = await fetch(
+        `${API}/reviews/${encodeURIComponent(reviewId)}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      await readResponse(response, 'Unable to delete your review.');
+
+      setReviews((current) =>
+        current.filter((review) => review.id !== reviewId)
+      );
+
+      if (editingReviewId === reviewId) {
+        setEditingReviewId(null);
+      }
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setReviewBusy(false);
+    }
+  }
+
+  const validRatings = reviews
+  .map((review) => Number(review.rating))
+  .filter((rating) =>
+    Number.isFinite(rating) && rating >= 1 && rating <= 5
+  );
+
+const averageRating = validRatings.length
+  ? validRatings.reduce((total, rating) => total + rating, 0) /
+    validRatings.length
+  : 0;
   return (
+    
     <div className="book-detail-page">
-    {/* page title */}
-    <header className="book-detail-header">
-      <h1>
-        <img
-        src="/Books.png"
-        alt=""
-        className="book-detail-logo"
-        />
-        The Reading Nook
-      </h1>
-    </header>
-    {/*back to homepage */}
+      <header className="book-detail-header">
+        <Link to="/" className="detail-brand">
+          <img
+            src="/Books.png"
+            alt=""
+            className="book-detail-logo"
+          />
+          <span>The Reading Nook</span>
+        </Link>
+
+        <nav className="detail-navigation" aria-label="Main navigation">
+          <Link to="/">Home</Link>
+          <Link to="/saved-books">My Bookshelf</Link>
+          <Link to="/about">About</Link>
+        </nav>
+      </header>
+
       <Link to="/" className="back-link">
-        Back to search
+        ← Back to books
       </Link>
-      {/*loading and error messages */}
-      {loading && <p role="status">Loading book details...</p>}
-      {error && <p role="alert">{error}</p>}
+
+      {loading && (
+        <p className="detail-notice" role="status">
+          Opening your next chapter…
+        </p>
+      )}
+
+      {error && (
+        <p className="detail-notice" role="alert">
+          {error}
+        </p>
+      )}
+
       {book && (
-        <>
-        <main className="book-detail-card">
-          {/*left side: book cover */}
-          <div className="book-cover-area">
-            {book.coverImg && !coverError ? (
-              <img
-                src={book.coverImg}
-                alt={`Cover of ${book.title}`}
-                className="detail-book-cover"
-                onError={() => setCoverError(true)}
-              />
-            ) : (
-              <p>Cover unavailable</p>
-            )}
-          </div>
-          {/*right side: book information */}
-          <div className="book-information">
-            <h2>{book.title}</h2>
+        <main>
+          <section
+            className="book-detail-card"
+            aria-labelledby="detail-book-title"
+          >
+            <div className="book-cover-area">
+              {book.coverImg && !coverError ? (
+                <img
+                  src={book.coverImg}
+                  alt={`Cover of ${book.title}`}
+                  className="detail-book-cover"
+                  onError={() => setCoverError(true)}
+                />
+              ) : (
+                <div className="detail-cover-placeholder">
+                  <span aria-hidden="true">❦</span>
+                  <p>{book.title}</p>
+                  <small>Cover unavailable</small>
+                </div>
+              )}
 
-            <p className="book-author">
-              by {book.author || 'Unknown author'}
-
-            </p>
-            <section className="book-description">
-              <h3>About this book</h3>
-
-              <p className={expanded ? '' : 'clamped'}>
-                {book.description || 'No description available.'}
+              <p className="detail-cover-caption">
+                <span aria-hidden="true">❦</span>
+                One more chapter.
+                <span aria-hidden="true">❦</span>
               </p>
+            </div>
 
-              {(book.description || '').length > 280 && (
+            <div className="book-information">
+              <p className="detail-eyebrow">BETWEEN THE PAGES</p>
+              <h1 id="detail-book-title">{book.title}</h1>
+
+              <p className="book-author">
+                by {book.author || 'Unknown author'}
+              </p>
+              <div className="book-rating-summary">
+  {reviewsLoading ? (
+    <span>Loading ratings…</span>
+  ) : reviewsError ? (
+    <span>Ratings unavailable</span>
+  ) : validRatings.length === 0 ? (
+    <span>No ratings yet</span>
+  ) : (
+    <>
+      <span className="average-stars" aria-hidden="true">
+        <span>★★★★★</span>
+        <span
+          className="average-stars-filled"
+          style={{ width: `${(averageRating / 5) * 100}%` }}
+        >
+          ★★★★★
+        </span>
+      </span>
+
+      <span>
+        <strong>{averageRating.toFixed(1)}</strong> out of 5
+      </span>
+
+      <a href="#reader-reviews-heading">
+        {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+      </a>
+    </>
+  )}
+</div>
+
+              <section className="book-description">
+                <h2>About this book</h2>
+
+                <p
+                  id="detail-description"
+                  className={expanded ? '' : 'clamped'}
+                >
+                  {book.description || 'No description available.'}
+                </p>
+
+                {book.description && (
                   <button
                     type="button"
                     className="read-more-button"
-                    onClick={() => setExpanded(!expanded)}
+                    aria-expanded={expanded}
+                    aria-controls="detail-description"
+                    onClick={() => setExpanded((current) => !current)}
                   >
                     {expanded ? 'Show less' : 'Read more'}
                   </button>
                 )}
+              </section>
 
-            </section>
-            {/*save book button*/}
-            {/*connected to saved books functionality */}
+              <div className="book-actions">
+                <button
+  type="button"
+  className={`save-book-button ${isSaved ? 'is-saved' : ''}`}
+  onClick={addBookToSavedList}
+  disabled={savedBooksLoading || saving}
+>
+  {savedBooksLoading
+    ? 'Checking shelf…'
+    : saving
+      ? 'Updating…'
+      : isSaved
+        ? '✓ Saved to bookshelf'
+        : isFull
+          ? 'Bookshelf is full'
+          : '+ Save to bookshelf'}
 
-            <div className="book-actions">
-              <button type="button" className="save-book-button"
-                onClick={addBookToSavedList} disabled={savedBooksLoading|| isSaved|| isFull}>
-                {savedBooksLoading ? "Checking list..." : isSaved ? "Saved in list"
-                 : isFull ? "List is full" : "+ Add to saved books"}
                 </button>
 
-              <button type="button" className="review-book-button" onClick={() => setShowReviewForm(true)}>
-                + Add a review
-              </button>
-              <Link to={`/books/${bookId}/forum`} className="forum-link">+ Discuss this book</Link>
+                <button
+                  type="button"
+                  className="review-book-button"
+                  onClick={openReviewForm}
+                >
+                  Add a review
+                </button>
+
+                <Link
+                  to={`/books/${encodeURIComponent(bookId)}/forum`}
+                  className="forum-link"
+                >
+                  Discuss this book
+                </Link>
+              </div>
+
+              {showReviewForm && (
+                <form
+                  className="review-form"
+                  onSubmit={handleReviewSubmit}
+                  aria-busy={reviewBusy}
+                >
+                  <h2>
+                    <span aria-hidden="true">❦ </span>
+                    Write a Review
+                  </h2>
+
+                  <p className="form-subtitle">
+                    What stayed with you after the last page?
+                  </p>
+
+                  <label htmlFor="new-review-rating">Your rating</label>
+                  <select
+                    id="new-review-rating"
+                    value={rating}
+                    disabled={reviewBusy}
+                    onChange={(event) =>
+                      setRating(Number(event.target.value))
+                    }
+                  >
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                  </select>
+
+                  <label htmlFor="new-review-text">Your review</label>
+                  <textarea
+                    id="new-review-text"
+                    placeholder="Share your thoughts about this book..."
+                    value={reviewText}
+                    disabled={reviewBusy}
+                    required
+                    onChange={(event) =>
+                      setReviewText(event.target.value)
+                    }
+                  />
+
+                  <div className="review-form-actions">
+                    <button
+                      type="submit"
+                      className="submit-review-button"
+                      disabled={reviewBusy}
+                    >
+                      {reviewBusy ? 'Saving…' : 'Submit review'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="cancel-review-button"
+                      disabled={reviewBusy}
+                      onClick={() => setShowReviewForm(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
-            {showReviewForm && (
-    <div className="review-form">
-        <h3>Write a Review</h3>
+          </section>
 
-        <label>Rating:</label>
-        <select
-            value={rating}
-            onChange={e => setRating(Number(e.target.value))}
-        >
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-            <option value="2">2 Stars</option>
-            <option value="1">1 Star</option>
-        </select>
+          <section
+            className="book-reviews"
+            aria-labelledby="reader-reviews-heading"
+          >
+            <div className="reviews-section-heading">
+              <div>
+                <p className="detail-eyebrow">AROUND THE READING NOOK</p>
+                <h2 id="reader-reviews-heading">Thoughts from readers</h2>
+              </div>
 
-        <textarea
-            placeholder="Write your review here..."
-            value={reviewText}
-            onChange={e => setReviewText(e.target.value)}
-        />
+              {!reviewsLoading && !reviewsError && (
+                <span className="review-count">
+                  {reviews.length}{' '}
+                  {reviews.length === 1 ? 'review' : 'reviews'}
+                </span>
+              )}
+            </div>
 
-       <div className="review-form-actions">
-        <button type="button" className="submit-review-button" onClick={handleReviewSubmit}>
-          Submit Review
-        </button>
-        <button type="button" className="cancel-review-button" onClick={() => setShowReviewForm(false)}>
-          Cancel
-        </button>
-      </div>
-    </div>
-)}
+            {reviewsLoading && (
+              <p className="detail-notice" role="status">
+                Loading reader reviews…
+              </p>
+            )}
 
-          </div>
+            {reviewsError && (
+              <p className="detail-notice" role="alert">
+                {reviewsError}
+              </p>
+            )}
+
+            {!reviewsLoading &&
+              !reviewsError &&
+              reviews.length === 0 && (
+                <div className="reviews-empty">
+                  <span aria-hidden="true">❦</span>
+                  <p>No reviews yet. Start the conversation!</p>
+
+                  <button
+                    type="button"
+                    className="edit-review-button"
+                    onClick={() => {
+                      openReviewForm();
+                      document
+                        .getElementById('detail-book-title')
+                        ?.scrollIntoView({ block: 'start' });
+                    }}
+                  >
+                    Write the first review
+                  </button>
+                </div>
+              )}
+
+            {reviews.map((review) => {
+              const stars = Math.max(
+                0,
+                Math.min(5, Math.round(Number(review.rating) || 0))
+              );
+
+              const ownReview =
+                Boolean(localStorage.getItem('token')) &&
+                review.username === localStorage.getItem('username');
+
+              return (
+                <article key={review.id} className="review">
+                  <div className="reader-review-header">
+                    <div className="reader-identity">
+                      <span className="reader-avatar" aria-hidden="true">
+                        {(review.username || 'R').charAt(0).toUpperCase()}
+                      </span>
+
+                      <div>
+                        <h3>{review.username || 'Reader'}</h3>
+                        {ownReview && (
+                          <span className="your-review-label">
+                            Your review
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <span
+                      className="review-rating"
+                      role="img"
+                      aria-label={`${stars} out of 5 stars`}
+                    >
+                      <span aria-hidden="true">
+                        {'★'.repeat(stars)}
+                        <span className="review-empty-stars">
+                          {'☆'.repeat(5 - stars)}
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+
+                  <p className="reader-review-text">{review.text}</p>
+
+                  {ownReview && editingReviewId === review.id ? (
+                    <form
+                      className="review-form"
+                      onSubmit={handleReviewUpdate}
+                      aria-busy={reviewBusy}
+                    >
+                      <h3>Edit your review</h3>
+
+                      <label htmlFor={`edit-rating-${review.id}`}>
+                        Your rating
+                      </label>
+                      <select
+                        id={`edit-rating-${review.id}`}
+                        value={editRating}
+                        disabled={reviewBusy}
+                        onChange={(event) =>
+                          setEditRating(Number(event.target.value))
+                        }
+                      >
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                      </select>
+
+                      <label htmlFor={`edit-text-${review.id}`}>
+                        Your review
+                      </label>
+                      <textarea
+                        id={`edit-text-${review.id}`}
+                        value={editText}
+                        disabled={reviewBusy}
+                        required
+                        onChange={(event) =>
+                          setEditText(event.target.value)
+                        }
+                      />
+
+                      <div className="review-form-actions">
+                        <button
+                          type="submit"
+                          className="submit-review-button"
+                          disabled={reviewBusy}
+                        >
+                          {reviewBusy ? 'Saving…' : 'Save changes'}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="cancel-review-button"
+                          disabled={reviewBusy}
+                          onClick={() => setEditingReviewId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : ownReview ? (
+                    <div className="review-actions">
+                      <button
+                        type="button"
+                        className="edit-review-button"
+                        disabled={reviewBusy}
+                        onClick={() => {
+                          setEditingReviewId(review.id);
+                          setEditRating(review.rating);
+                          setEditText(review.text);
+                        }}
+                      >
+                        Edit review
+                      </button>
+
+                      <button
+                        type="button"
+                        className="delete-review-button"
+                        disabled={reviewBusy}
+                        onClick={() => handleReviewDelete(review.id)}
+                      >
+                        Delete review
+                      </button>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </section>
         </main>
-        {/* displays reviews for the selected book */}
-<section className="book-reviews">
-    <h3>Book Reviews</h3>
-
-    {reviews.length === 0 ? (
-        <p>No reviews yet. Be the first to review this book!</p>
-    ) : (
-       reviews.map(review => (
-    <div key={review.id} className="review">
-        <h4>{review.username}</h4>
-        <p>Rating: {review.rating}/5</p>
-        <p>{review.text}</p>
-
-        {/*edit review form*/}
-{editingReviewId === review.id && (
-    <div className="review-form">
-        <h3>Edit Your Review</h3>
-
-        <label>Rating:</label>
-        <select
-            value={editRating}
-            onChange={e => setEditRating(Number(e.target.value))}
-        >
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-            <option value="2">2 Stars</option>
-            <option value="1">1 Star</option>
-        </select>
-
-        <textarea
-            value={editText}
-            onChange={e => setEditText(e.target.value)}
-        />
-      <div className="review-form-actions">
-        <button
-            type="button"
-            className="submit-review-button"
-            onClick={handleReviewUpdate}
-        >
-          Save Changes
-        </button>
-        <button type="button" className="cancel-review-button" onClick={() => setEditingReviewId(null)}>
-          Cancel
-        </button>
-      </div>
-    </div>
-)}
-
-       {/*only show edit and delete buttons for your own reviews*/}
-{localStorage.getItem('token') &&
- review.username === localStorage.getItem('username') && (
-    <>
-        <button
-            type="button"
-            className="edit-review-button"
-            onClick={() => {
-                setEditingReviewId(review.id);
-                setEditRating(review.rating);
-                setEditText(review.text);
-            }}
-        >
-            Edit Review
-        </button>
-
-        <button
-            type="button"
-            className="delete-review-button"
-            onClick={() => handleReviewDelete(review.id)}
-        >
-            Delete Review
-        </button>
-    </>
-)}
-    </div>
-))
-)}
-</section>
-    </>
       )}
-      </div>
+
+      <footer className="detail-footer">
+        A cozy corner for curious readers.
+      </footer>
+    </div>
   );
 }
 
